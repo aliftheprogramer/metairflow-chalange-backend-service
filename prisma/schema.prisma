@@ -1,0 +1,90 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  TENANT
+  OWNER
+  ADMIN
+}
+
+enum PropertyStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ListingType {
+  TEMPLATE 
+  GENERAL  
+}
+
+enum RentStatus {
+  ACTIVE
+  EXPIRED
+  TERMINATED
+}
+
+// === MODELS ===
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      Role     @default(OWNER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ownedProperties Property[] @relation("OwnerProperties")
+  rentals         Rent[]     @relation("TenantRentals")
+}
+
+model Property {
+  id            String      @id @default(uuid())
+  name          String
+  address       String
+  propertyType  String
+  numberOfRooms Int
+  furnished     Boolean
+  size          Int
+  price         Float
+  description   String
+  status        PropertyStatus @default(PENDING)
+  listingType   ListingType @default(GENERAL)
+  ownerId String
+  owner   User   @relation("OwnerProperties", fields: [ownerId], references: [id], onDelete: Restrict)
+  rentals Rent[] 
+  images  PropertyImage[] 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PropertyImage {
+  id         String @id @default(uuid())
+  url        String 
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+}
+
+
+model Rent {
+  id        String   @id @default(uuid())
+  startDate DateTime
+  endDate   DateTime
+  totalRent Float
+  status    RentStatus @default(ACTIVE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  tenantId String
+  tenant   User     @relation("TenantRentals", fields: [tenantId], references: [id], onDelete: Restrict)
+}
