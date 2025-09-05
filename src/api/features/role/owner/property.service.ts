@@ -1,7 +1,7 @@
-import prisma from '../../config/prisma';
-import cloudinary from '../../config/cloudinary';
-import { CreatePropertyDto, UpdatePropertyDto } from '../dto/property.dto';
-import { ApiError } from '../../utils/errorHandler';
+import prisma from '../../../core/config/prisma';
+import cloudinary from '../../../core/config/cloudinary';
+import { CreatePropertyDto, UpdatePropertyDto } from './property.dto';
+import { ApiError } from '../../../core/utils/errorHandler';
 
 // Fungsi untuk mengunggah satu file ke Cloudinary dari buffer
 const uploadStream = (fileBuffer: Buffer): Promise<any> => {

@@ -1,10 +1,10 @@
 import { Request, Response, NextFunction } from 'express';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
-import { CreatePropertyDto, UpdatePropertyDto } from '../dto/property.dto';
-import * as propertyService from '../services/property.service';
-import { ApiResponse } from '../../utils/apiResponse';
-import { ApiError } from '../../utils/errorHandler';
+import { CreatePropertyDto, UpdatePropertyDto } from './property.dto';
+import * as propertyService from './property.service';
+import { ApiResponse } from '../../../core/utils/apiResponse';
+import { ApiError } from '../../../core/utils/errorHandler';
 
 export const createProperty = async (req: Request, res: Response, next: NextFunction) => {
   try {

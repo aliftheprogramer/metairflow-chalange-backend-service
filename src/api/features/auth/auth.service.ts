@@ -1,10 +1,10 @@
 // src/api/services/auth.service.ts
 
-import prisma from '../../config/prisma';
+import prisma from '../../core/config/prisma';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { CreateUserDto, LoginUserDto } from '../dto/user.dto';
-import { ApiError } from '../../utils/errorHandler';
+import { CreateUserDto, LoginUserDto } from './user.dto';
+import { ApiError } from '../../core/utils/errorHandler';
 
 export const registerUser = async (userData: CreateUserDto) => {
   const { email, password, name, role } = userData;

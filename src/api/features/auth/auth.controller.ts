@@ -1,12 +1,12 @@
 // src/api/controllers/auth.controller.ts
 
 import { Request, Response, NextFunction } from 'express';
-import * as authService from '../services/auth.service';
-import { CreateUserDto, LoginUserDto } from '../dto/user.dto';
+import * as authService from './auth.service';
+import { CreateUserDto, LoginUserDto } from './user.dto';
 import { validate } from 'class-validator';
 import { plainToInstance } from 'class-transformer';
-import { ApiResponse } from '../../utils/apiResponse';
-import { ApiError } from '../../utils/errorHandler';
+import { ApiResponse } from '../../core/utils/apiResponse';
+import { ApiError } from '../../core/utils/errorHandler';
 
 export const register = async (req: Request, res: Response, next: NextFunction) => {
   const createUserDto = plainToInstance(CreateUserDto, req.body);
