@@ -4,9 +4,9 @@ This is the backend for Rentverse, a property rental application. It provides a 
 
 ## Features
 
-*   User registration and authentication (login/logout) with role-based access control (`OWNER`, `TENANT`).
+*   User registration and authentication (login/logout) with role-based access control (`Owner`, `Tenant`).
 *   JWT-based authentication for secure endpoints.
-*   Full CRUD (Create, Read, Update, Delete) operations for properties (currently Create is implemented).
+*   Full CRUD (Create, Read, Update, Delete) operations for properties.
 *   Image uploads for properties using `multer` and cloud storage with Cloudinary.
 *   Data validation for incoming requests using `class-validator` and `class-transformer`.
 *   Structured and consistent API responses.
@@ -38,7 +38,7 @@ This is the backend for Rentverse, a property rental application. It provides a 
     ```
 
 3.  **Set up environment variables:**
-    Create a `.env` file in the root directory by copying the `.env.example` (if it exists) or creating a new one. Add the following variables:
+    Create a `.env` file in the root directory. Add the following variables:
     ```dotenv
     # Database URL for Prisma
     DATABASE_URL="file:./dev.db"
@@ -59,8 +59,9 @@ This is the backend for Rentverse, a property rental application. It provides a 
 4.  **Run database migrations:**
     This command will create the SQLite database file and apply the schema.
     ```bash
-    npx prisma migrate dev --name init
+    npx prisma migrate reset
     ```
+    *Note: Use `npx prisma migrate dev` if you want to create a new migration without resetting the database.*
 
 5.  **Start the development server:**
     ```bash
@@ -70,12 +71,18 @@ This is the backend for Rentverse, a property rental application. It provides a 
 
 ## API Endpoints
 
+All `/api/owner` endpoints require authentication and the `Owner` role.
+
 ### Auth
-*   `POST /api/auth/register` - Register a new user (`TENANT` or `OWNER`).
+*   `POST /api/auth/register` - Register a new user (`Tenant` or `Owner`).
 *   `POST /api/auth/login` - Login a user to get a JWT token.
 
 ### Property (for Owners)
-*   `POST /api/owner/property` - Create a new property listing. Requires `OWNER` role.
+*   `POST /api/owner/property` - Create a new property listing.
+*   `GET /api/owner/properties` - Get all properties owned by the logged-in user.
+*   `GET /api/owner/property/:id` - Get a specific property by its ID.
+*   `PUT /api/owner/property/:id` - Update an existing property.
+*   `DELETE /api/owner/property/:id` - Delete a property.
 
 ## Testing with Postman
 
@@ -84,24 +91,22 @@ Here's how to test the API endpoints using Postman.
 ### 1. Registration
 
 *   **URL:** `POST http://localhost:3000/api/auth/register`
-*   **Headers:**
-    *   `Content-Type`: `application/json`
+*   **Headers:** `Content-Type`: `application/json`
 *   **Body:** (raw, JSON)
     ```json
     {
         "name": "John Doe Owner",
         "email": "owner@example.com",
         "password": "password123",
-        "role": "OWNER"
+        "role": "Owner"
     }
     ```
-    *Note: The `role` can be either `TENANT` or `OWNER`.*
+    *Note: The `role` can be either `Tenant` or `Owner`.*
 
 ### 2. Login
 
 *   **URL:** `POST http://localhost:3000/api/auth/login`
-*   **Headers:**
-    *   `Content-Type`: `application/json`
+*   **Headers:** `Content-Type`: `application/json`
 *   **Body:** (raw, JSON)
     ```json
     {
@@ -109,28 +114,15 @@ Here's how to test the API endpoints using Postman.
         "password": "password123"
     }
     ```
-*   **Response:**
-    The API will return a JWT token. Copy this token for authenticated requests.
-    ```json
-    {
-        "statusCode": 200,
-        "data": {
-            "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-        },
-        "message": "Login successful!",
-        "success": true
-    }
-    ```
+*   **Response:** The API will return a JWT token. Copy this token for all subsequent authenticated requests.
 
-### 3. Create a New Property (Owner Role Only)
+---
+*For all the following requests, go to the **Authorization** tab, select **Type**: `Bearer Token`, and paste the JWT token in the **Token** field.*
+---
 
-This endpoint is protected and can only be accessed by users with the `OWNER` role.
+### 3. Create a New Property
 
 *   **URL:** `POST http://localhost:3000/api/owner/property`
-*   **Authorization:**
-    *   Go to the **Authorization** tab.
-    *   Select **Type**: `Bearer Token`.
-    *   In the **Token** field, paste the JWT token you received after logging in as an `OWNER`.
 *   **Body:**
     *   Select `form-data`.
     *   Add the following key-value pairs:
@@ -142,5 +134,36 @@ This endpoint is protected and can only be accessed by users with the `OWNER` ro
         *   `size`: `120`
         *   `price`: `1500`
         *   `description`: `A beautiful and spacious apartment with great views.`
-        *   `images`: (Set type to `File`) Select one or more image files (e.g., `.jpg`, `.png`). You can add multiple `images` keys for multiple files.
-        *   `listingType`: `GENERAL` (This is optional)
+        *   `images`: (Set type to `File`) Select one or more image files.
+
+### 4. Get All Owned Properties
+
+*   **URL:** `GET http://localhost:3000/api/owner/properties`
+*   **Authorization:** Bearer Token.
+*   No body is required.
+
+### 5. Get a Specific Property
+
+*   **URL:** `GET http://localhost:3000/api/owner/property/<PROPERTY_ID>`
+    *   Replace `<PROPERTY_ID>` with the ID of a property you created.
+*   **Authorization:** Bearer Token.
+*   No body is required.
+
+### 6. Update a Property
+
+*   **URL:** `PUT http://localhost:3000/api/owner/property/<PROPERTY_ID>`
+    *   Replace `<PROPERTY_ID>` with the ID of the property you want to update.
+*   **Authorization:** Bearer Token.
+*   **Body:**
+    *   Select `form-data`.
+    *   Add only the key-value pairs you want to change. For example, to only update the price and description:
+        *   `price`: `1650`
+        *   `description`: `An updated description with a new price.`
+    *   You can also optionally add new `images` files. If you do, all old images will be replaced.
+
+### 7. Delete a Property
+
+*   **URL:** `DELETE http://localhost:3000/api/owner/property/<PROPERTY_ID>`
+    *   Replace `<PROPERTY_ID>` with the ID of the property you want to delete.
+*   **Authorization:** Bearer Token.
+*
