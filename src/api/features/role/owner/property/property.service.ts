@@ -3,7 +3,6 @@ import cloudinary from '../../../../core/config/cloudinary';
 import { CreatePropertyDto, UpdatePropertyDto } from './property.dto';
 import { ApiError } from '../../../../core/utils/errorHandler';
 
-// Fungsi untuk mengunggah satu file ke Cloudinary dari buffer
 const uploadStream = (fileBuffer: Buffer): Promise<any> => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
