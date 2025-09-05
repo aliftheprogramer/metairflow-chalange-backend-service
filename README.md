@@ -96,12 +96,31 @@ Here's how to test the API endpoints using Postman.
 *   **Response:**
     The API will return a JWT token. Copy this token.
 
-### 3. Accessing Protected Routes
+### 3. Create a New Property (Owner Role Only)
 
-For endpoints that require authentication:
+This endpoint is protected and can only be accessed by users with the `OWNER` role.
 
-*   **Headers:**
-    *   `Authorization`: `Bearer <your_jwt_token>` (replace `<your_jwt_token>` with the token you received after logging in).
+*   **URL:** `POST http://localhost:3000/api/properties`
+*   **Authorization:**
+    *   Go to the **Authorization** tab.
+    *   Select **Type**: `Bearer Token`.
+    *   In the **Token** field, paste the JWT token you received after logging in as an `OWNER`.
+*   **Body:**
+    *   Go to the **Body** tab.
+    *   Select the **form-data** option.
+    *   Add the following key-value pairs. Note that for file uploads, you must change the field type from `Text` to `File`.
+
+| Key             | Value                               | Description                  |
+| --------------- | ----------------------------------- | ---------------------------- |
+| `name`          | `Modern Apartment in City Center`   | Type: Text                   |
+| `address`       | `123 Main St, Metropolis`           | Type: Text                   |
+| `propertyType`  | `Apartment`                         | Type: Text                   |
+| `numberOfRooms` | `3`                                 | Type: Text                   |
+| `furnished`     | `true`                              | Type: Text                   |
+| `size`          | `1200`                              | Type: Text (in sqft or m²)   |
+| `price`         | `2500`                              | Type: Text (monthly rent)    |
+| `description`   | `A beautiful and spacious apartment.` | Type: Text                   |
+| `images`        | *(select image file(s))*            | **Type: File**. Can add multiple. |
 
 ---
 

@@ -1,10 +1,12 @@
 // src/app.ts
-
+import 'reflect-metadata'; // <-- Pastikan ini ada di baris pertama
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors'; 
 import helmet from 'helmet'; 
 import morgan from 'morgan'; 
 import authRoutes from './api/routes/auth.routes';
+import propertyRoutes from './api/routes/property.routes'; 
+import { ApiError } from './utils/errorHandler';
 
 const app = express();
 
@@ -20,9 +22,8 @@ app.use(express.urlencoded({ extended: true }));
 app.get('/', (req: Request, res: Response) => {
   res.status(200).json({ message: 'API is running smoothly!' });
 });
-// Auth routes
 app.use('/api/auth', authRoutes);
-
+app.use('/api/properties', propertyRoutes);
 
 // === ERROR HANDLING MIDDLEWARE ===
 
@@ -35,12 +36,17 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 
 // General error handler
 app.use((error: Error, req: Request, res: Response, next: NextFunction) => {
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
-  res.status(statusCode);
-  res.json({
-    message: error.message,
-    stack: process.env.NODE_ENV === 'production' ? 'development' : error.stack,
+  // 3. Perbarui error handler
+  if (error instanceof ApiError) {
+    return res.status(error.statusCode).json({ message: error.message });
+  }
+
+  // Fallback untuk error yang tidak terduga
+  return res.status(500).json({
+    message: 'An internal server error occurred.',
+    error: process.env.NODE_ENV === 'development' ? error.stack : undefined,
   });
 });
+
 
 export default app;
