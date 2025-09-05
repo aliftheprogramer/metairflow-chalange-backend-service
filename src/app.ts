@@ -34,19 +34,21 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   next(error);
 });
 
-// General error handler
+// Global Error Handler
 app.use((error: Error, req: Request, res: Response, next: NextFunction) => {
-  // 3. Perbarui error handler
   if (error instanceof ApiError) {
-    return res.status(error.statusCode).json({ message: error.message });
+    return res.status(error.statusCode).json({
+      success: false,
+      message: error.message,
+      errors: error.errors.length > 0 ? error.errors : undefined,
+    });
   }
 
-  // Fallback untuk error yang tidak terduga
   return res.status(500).json({
+    success: false,
     message: 'An internal server error occurred.',
     error: process.env.NODE_ENV === 'development' ? error.stack : undefined,
   });
 });
-
 
 export default app;
