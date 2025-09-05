@@ -22,15 +22,18 @@ enum PropertyStatus {
   REJECTED
 }
 
-enum ListingType {
-  TEMPLATE 
-  GENERAL  
-}
-
 enum RentStatus {
   ACTIVE
   EXPIRED
   TERMINATED
+}
+
+enum PropertyType {
+  CONDO
+  PENTHOUSE
+  APARTMENT
+  OFFICE
+  HOUSE
 }
 
 // === MODELS ===
@@ -51,14 +54,13 @@ model Property {
   id            String      @id @default(uuid())
   name          String
   address       String
-  propertyType  String
+  propertyType  PropertyType
   numberOfRooms Int
   furnished     Boolean
   size          Int
   price         Float
   description   String
   status        PropertyStatus @default(PENDING)
-  listingType   ListingType @default(GENERAL)
   ownerId String
   owner   User   @relation("OwnerProperties", fields: [ownerId], references: [id], onDelete: Restrict)
   rentals Rent[] 

@@ -28,3 +28,26 @@ export const createProperty = async (req: Request, res: Response, next: NextFunc
     next(error);
   }
 };
+
+export const getAllProperties = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const properties = await propertyService.getAllProperties(req.user!.id);
+    res.status(200).json(
+      new ApiResponse(200, properties, 'Properties fetched successfully!')
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getPropertyById = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { id } = req.params;
+    const property = await propertyService.getPropertyById(id, req.user!.id);
+    res.status(200).json(
+      new ApiResponse(200, property, 'Property fetched successfully!')
+    );
+  } catch (error) {
+    next(error);
+  }
+};

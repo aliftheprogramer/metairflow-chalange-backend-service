@@ -13,4 +13,17 @@ router.post(
   propertyController.createProperty
 );
 
+router.get(
+  '/properties',
+  protect,
+  authorize('OWNER'),
+  propertyController.getAllProperties
+);
+router.get(
+  '/property/:id',
+  protect,
+  authorize('OWNER'),
+  propertyController.getPropertyById
+);
+
 export default router;
