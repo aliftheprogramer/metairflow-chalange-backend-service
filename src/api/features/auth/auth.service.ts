@@ -9,6 +9,10 @@ import { ApiError } from '../../core/utils/errorHandler';
 export const registerUser = async (userData: CreateUserDto) => {
   const { email, password, name, role } = userData;
 
+  if (role === 'Admin') {
+    throw new ApiError(403, 'Admin registration is not allowed via this route.');
+  }
+
   const existingUser = await prisma.user.findUnique({ where: { email } });
   if (existingUser) {
     // Menggunakan ApiError dengan status 409 Conflict

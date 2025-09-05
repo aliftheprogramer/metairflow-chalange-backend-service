@@ -5,7 +5,8 @@ import cors from 'cors';
 import helmet from 'helmet'; 
 import morgan from 'morgan'; 
 import authRoutes from './api/features/auth/auth.routes';
-import propertyRoutes from './api/features/role/owner/property/property.routes'; 
+import ownerPropertyRoutes from './api/features/role/owner/property/property.routes'; 
+import adminPropertyRoutes from './api/features/role/admin/property/property.routes';
 import { ApiError } from './api/core/utils/errorHandler';
 import { ApiResponse } from './api/core/utils/apiResponse';
 
@@ -24,7 +25,8 @@ app.get('/', (req: Request, res: Response) => {
   res.status(200).json({ message: 'API is running smoothly!' });
 });
 app.use('/api/auth', authRoutes);
-app.use('/api/owner', propertyRoutes);
+app.use('/api/owner', ownerPropertyRoutes);
+app.use('/api/admin', adminPropertyRoutes);
 
 // === ERROR HANDLING MIDDLEWARE ===
 
