@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
-import { CreatePropertyDto } from '../dto/property.dto';
+import { CreatePropertyDto, UpdatePropertyDto } from '../dto/property.dto';
 import * as propertyService from '../services/property.service';
 import { ApiResponse } from '../../utils/apiResponse';
 import { ApiError } from '../../utils/errorHandler';
@@ -46,6 +46,44 @@ export const getPropertyById = async (req: Request, res: Response, next: NextFun
     const property = await propertyService.getPropertyById(id, req.user!.id);
     res.status(200).json(
       new ApiResponse(200, property, 'Property fetched successfully!')
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateProperty = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { id } = req.params;
+    const propertyDto = plainToInstance(UpdatePropertyDto, req.body);
+    const errors = await validate(propertyDto);
+    if (errors.length > 0) {
+      return next(new ApiError(400, 'Validation failed', errors));
+    }
+
+    const files = req.files as Express.Multer.File[];
+
+    const updatedProperty = await propertyService.updateProperty(
+      id,
+      req.user!.id,
+      propertyDto,
+      files
+    );
+
+    res.status(200).json(
+      new ApiResponse(200, updatedProperty, 'Property updated successfully!')
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deleteProperty = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { id } = req.params;
+    await propertyService.deleteProperty(id, req.user!.id);
+    res.status(200).json(
+      new ApiResponse(200, null, 'Property deleted successfully!')
     );
   } catch (error) {
     next(error);

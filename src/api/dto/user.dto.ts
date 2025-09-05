@@ -22,8 +22,10 @@ export class CreateUserDto {
   @MinLength(8, { message: 'Password must be at least 8 characters long' })
   password!: string;
 
-  @IsEnum(Role)
-  @IsNotEmpty({ message: 'Role must be provided and must be one of the following values: TENANT, OWNER, ADMIN' })
+  @IsEnum(Role, {
+    message: 'Role must be one of the following values: Tenant, Owner, Admin',
+  })
+  @IsNotEmpty()
   role!: Role;
 }
 

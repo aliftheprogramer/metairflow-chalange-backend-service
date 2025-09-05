@@ -11,29 +11,29 @@ datasource db {
 }
 
 enum Role {
-  TENANT
-  OWNER
-  ADMIN
+  Tenant
+  Owner
+  Admin
 }
 
 enum PropertyStatus {
-  PENDING
-  APPROVED
-  REJECTED
+  Pending
+  Approved
+  Rejected
 }
 
 enum RentStatus {
-  ACTIVE
-  EXPIRED
-  TERMINATED
+  Active
+  Expired
+  Terminated
 }
 
 enum PropertyType {
-  CONDO
-  PENTHOUSE
-  APARTMENT
-  OFFICE
-  HOUSE
+  Condo
+  Penthouse
+  Apartment
+  Office
+  House
 }
 
 // === MODELS ===
@@ -43,7 +43,7 @@ model User {
   email     String   @unique
   name      String
   password  String
-  role      Role     @default(OWNER)
+  role      Role     @default(Owner)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   ownedProperties Property[] @relation("OwnerProperties")
@@ -60,7 +60,7 @@ model Property {
   size          Int
   price         Float
   description   String
-  status        PropertyStatus @default(PENDING)
+  status        PropertyStatus @default(Pending)
   ownerId String
   owner   User   @relation("OwnerProperties", fields: [ownerId], references: [id], onDelete: Restrict)
   rentals Rent[] 
@@ -82,7 +82,7 @@ model Rent {
   startDate DateTime
   endDate   DateTime
   totalRent Float
-  status    RentStatus @default(ACTIVE)
+  status    RentStatus @default(Active)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   propertyId String

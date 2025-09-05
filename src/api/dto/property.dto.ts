@@ -4,6 +4,7 @@ import {
   IsNumberString,
   IsBooleanString,
   IsEnum,
+  IsOptional,
 } from 'class-validator';
 import { PropertyType } from '@prisma/client';
 
@@ -18,7 +19,7 @@ export class CreatePropertyDto {
 
   @IsEnum(PropertyType, {
     message:
-      'propertyType must be one of the following values: CONDO, PENTHOUSE, APARTMENT, OFFICE, HOUSE',
+      'propertyType must be one of the following values: Condo, Penthouse, Apartment, Office, House',
   })
   @IsNotEmpty()
   propertyType!: PropertyType;
@@ -42,4 +43,43 @@ export class CreatePropertyDto {
   @IsString()
   @IsNotEmpty()
   description!: string;
+}
+
+export class UpdatePropertyDto {
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  address?: string;
+
+  @IsOptional()
+  @IsEnum(PropertyType, {
+    message:
+      'propertyType must be one of the following values: Condo, Penthouse, Apartment, Office, House',
+  })
+  propertyType?: PropertyType;
+
+  @IsOptional()
+  @IsNumberString()
+  numberOfRooms?: string;
+
+  @IsOptional()
+  @IsBooleanString()
+  furnished?: string;
+
+  @IsOptional()
+  @IsNumberString()
+  size?: string;
+
+  @IsOptional()
+  @IsNumberString()
+  price?: string;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
 }
