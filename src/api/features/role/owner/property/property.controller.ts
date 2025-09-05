@@ -3,8 +3,8 @@ import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { CreatePropertyDto, UpdatePropertyDto } from './property.dto';
 import * as propertyService from './property.service';
-import { ApiResponse } from '../../../core/utils/apiResponse';
-import { ApiError } from '../../../core/utils/errorHandler';
+import { ApiResponse } from '../../../../core/utils/apiResponse';
+import { ApiError } from '../../../../core/utils/errorHandler';
 
 export const createProperty = async (req: Request, res: Response, next: NextFunction) => {
   try {

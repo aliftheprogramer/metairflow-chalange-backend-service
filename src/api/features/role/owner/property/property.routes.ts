@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import * as propertyController from './property.controller';
-import { protect, authorize } from '../../../core/middlewares/auth.middleware';
-import upload from '../../../core/utils/upload';
+import { protect, authorize } from '../../../../core/middlewares/auth.middleware';
+import upload from '../../../../core/utils/upload';
 
 const router = Router();
 

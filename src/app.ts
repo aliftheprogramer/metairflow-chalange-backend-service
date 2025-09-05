@@ -5,7 +5,7 @@ import cors from 'cors';
 import helmet from 'helmet'; 
 import morgan from 'morgan'; 
 import authRoutes from './api/features/auth/auth.routes';
-import propertyRoutes from './api/features/role/owner/property.routes'; 
+import propertyRoutes from './api/features/role/owner/property/property.routes'; 
 import { ApiError } from './api/core/utils/errorHandler';
 import { ApiResponse } from './api/core/utils/apiResponse';
 
