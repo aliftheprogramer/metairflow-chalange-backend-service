@@ -7,6 +7,7 @@ import morgan from 'morgan';
 import authRoutes from './api/routes/auth.routes';
 import propertyRoutes from './api/routes/property.routes'; 
 import { ApiError } from './utils/errorHandler';
+import { ApiResponse } from './utils/apiResponse';
 
 const app = express();
 
@@ -23,32 +24,42 @@ app.get('/', (req: Request, res: Response) => {
   res.status(200).json({ message: 'API is running smoothly!' });
 });
 app.use('/api/auth', authRoutes);
-app.use('/api/properties', propertyRoutes);
+app.use('/api/owner', propertyRoutes);
 
 // === ERROR HANDLING MIDDLEWARE ===
 
 // Handle 404 - Route not found
 app.use((req: Request, res: Response, next: NextFunction) => {
-  const error = new Error('Not Found - Route does not exist');
-  res.status(404);
-  next(error);
+  next(new ApiError(404, 'Route not found'));
 });
 
 // Global Error Handler
-app.use((error: Error, req: Request, res: Response, next: NextFunction) => {
-  if (error instanceof ApiError) {
-    return res.status(error.statusCode).json({
-      success: false,
-      message: error.message,
-      errors: error.errors.length > 0 ? error.errors : undefined,
-    });
-  }
+app.use(
+  (err: Error, req: Request, res: Response, next: NextFunction) => {
+    let statusCode = 500;
+    let message = 'An internal server error occurred.';
+    let errors: any[] = [];
 
-  return res.status(500).json({
-    success: false,
-    message: 'An internal server error occurred.',
-    error: process.env.NODE_ENV === 'development' ? error.stack : undefined,
-  });
-});
+    if (err instanceof ApiError) {
+      statusCode = err.statusCode;
+      message = err.message;
+      errors = err.errors;
+    } else {
+      // Untuk error yang tidak terduga, log error-nya untuk debugging
+      console.error('UNHANDLED ERROR:', err);
+    }
+
+    const response = new ApiResponse(statusCode, null, message);
+    if (errors.length > 0) {
+      (response as any).errors = errors;
+    }
+    
+    // Hapus properti 'success' jika tidak diperlukan dalam respons error
+    delete (response as any).success;
+
+
+    res.status(statusCode).json(response);
+  }
+);
 
 export default app;

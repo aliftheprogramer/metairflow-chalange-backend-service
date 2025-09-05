@@ -1,23 +1,27 @@
-// src/api/middlewares/upload.ts
+// src/utils/upload.ts
 
-import multer from 'multer';
+import multer, { FileFilterCallback } from 'multer';
+import { Request } from 'express';
+import { ApiError } from './errorHandler';
 
 const storage = multer.memoryStorage();
 
+const fileFilter = (req: Request, file: Express.Multer.File, cb: FileFilterCallback) => {
+  const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+
+  if (allowedMimeTypes.includes(file.mimetype)) {
+    cb(null, true);
+  } else {
+    cb(new ApiError(400, 'Invalid file type. Only JPG, PNG, and JPEG images are allowed.'));
+  }
+};
+
 const upload = multer({
   storage: storage,
-  fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith('image/')) {
-      cb(null, true);
-    } else {
-      cb(new Error('Not an image! Please upload an image.'));
-    }
-  },
-
+  fileFilter: fileFilter,
   limits: {
-    fileSize: 1024 * 1024 * 5, // linmit 5MB
+    fileSize: 1024 * 1024 * 15, // limit 5MB
   },
 });
-
 
 export default upload;

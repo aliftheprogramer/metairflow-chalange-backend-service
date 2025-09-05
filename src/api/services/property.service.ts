@@ -7,7 +7,7 @@ import { ApiError } from '../../utils/errorHandler';
 const uploadStream = (fileBuffer: Buffer): Promise<any> => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder: 'properties' }, 
+      { folder: 'properties' },
       (error, result) => {
         if (result) {
           resolve(result);
@@ -30,25 +30,37 @@ export const createProperty = async (
   }
 
   try {
-    // 1. Unggah semua gambar ke Cloudinary secara paralel
     const uploadPromises = files.map(file => uploadStream(file.buffer));
     const uploadResults = await Promise.all(uploadPromises);
 
-    // 2. Buat properti dan gambar terkait dalam satu transaksi database
+    // Memisahkan field opsional dari data utama
+    const { listingType, ...requiredData } = propertyData;
+
+    // Konversi tipe data dari string ke tipe yang benar
+    const processedData = {
+      ...requiredData,
+      numberOfRooms: parseInt(requiredData.numberOfRooms, 10),
+      furnished: requiredData.furnished === 'true',
+      size: parseInt(requiredData.size, 10),
+      price: parseFloat(requiredData.price),
+    };
+
     const newProperty = await prisma.property.create({
       data: {
-        ...propertyData,
+        ...processedData, // Gunakan data yang sudah diproses
+        // Menambahkan listingType secara kondisional hanya jika ada nilainya
+        ...(listingType && { listingType }),
         ownerId: ownerId,
         images: {
           create: uploadResults.map(result => ({
-            url: result.secure_url, // Simpan URL aman dari Cloudinary
+            url: result.secure_url,
           })),
         },
       },
       include: {
-        images: true, // Sertakan data gambar dalam respons
+        images: true,
         owner: {
-          select: { id: true, name: true, email: true }, // Sertakan info pemilik
+          select: { id: true, name: true, email: true },
         },
       },
     });
@@ -56,7 +68,10 @@ export const createProperty = async (
     return newProperty;
   } catch (error) {
     console.error('Error during property creation:', error);
-    // Jika terjadi error, lempar error yang lebih informatif
+    // Cek apakah error berasal dari konversi tipe data
+    if (error instanceof TypeError || error instanceof SyntaxError) {
+         throw new ApiError(400, 'Invalid data format for numeric or boolean fields.');
+    }
     throw new ApiError(500, 'Failed to create property. Please try again.');
   }
 };

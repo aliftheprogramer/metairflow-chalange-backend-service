@@ -1,25 +1,28 @@
-
-# Rentverse API (English)
+# Rentverse API
 
 This is the backend for Rentverse, a property rental application. It provides a RESTful API for managing users, properties, and authentication.
 
 ## Features
 
-*   User registration and authentication (login/logout)
-*   JWT-based authentication
-*   CRUD operations for properties
-*   Image uploads for properties using Cloudinary
-*   DTO validation
-*   Error handling middleware
+*   User registration and authentication (login/logout) with role-based access control (`OWNER`, `TENANT`).
+*   JWT-based authentication for secure endpoints.
+*   Full CRUD (Create, Read, Update, Delete) operations for properties (currently Create is implemented).
+*   Image uploads for properties using `multer` and cloud storage with Cloudinary.
+*   Data validation for incoming requests using `class-validator` and `class-transformer`.
+*   Structured and consistent API responses.
+*   Centralized error handling middleware.
 
 ## Technologies Used
 
-*   **Backend:** Node.js, Express.js
-*   **Database:** SQLite (via Prisma)
-*   **Authentication:** JWT (JSON Web Tokens)
+*   **Backend:** Node.js, Express.js, TypeScript
+*   **Database:** SQLite (managed with Prisma ORM)
+*   **Authentication:** JWT (JSON Web Tokens) with `jsonwebtoken`
 *   **Image Storage:** Cloudinary
 *   **ORM:** Prisma
-*   **Other:** bcryptjs, cors, helmet, morgan, multer
+*   **Validation:** `class-validator`, `class-transformer`
+*   **Password Hashing:** `bcryptjs`
+*   **Middleware:** `cors`, `helmet`, `morgan`
+*   **File Uploads:** `multer`
 
 ## Installation and Setup
 
@@ -35,18 +38,28 @@ This is the backend for Rentverse, a property rental application. It provides a 
     ```
 
 3.  **Set up environment variables:**
-    Create a `.env` file in the root directory and add the following variables:
-    ```
+    Create a `.env` file in the root directory by copying the `.env.example` (if it exists) or creating a new one. Add the following variables:
+    ```dotenv
+    # Database URL for Prisma
     DATABASE_URL="file:./dev.db"
-    JWT_SECRET="your_jwt_secret"
-    CLOUDINARY_CLOUD_NAME="your_cloudinary_cloud_name"
-    CLOUDINARY_API_KEY="your_cloudinary_api_key"
-    CLOUDINARY_API_SECRET="your_cloudinary_api_secret"
+
+    # Cloudinary Credentials for image storage
+    CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+    CLOUDINARY_API_KEY=your_cloudinary_api_key
+    CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+    CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name>
+
+    # JWT Secret for token generation
+    JWT_SECRET="your_super_secret_and_long_jwt_key"
+
+    # Server Port
+    PORT=3000
     ```
 
 4.  **Run database migrations:**
+    This command will create the SQLite database file and apply the schema.
     ```bash
-    npx prisma migrate dev
+    npx prisma migrate dev --name init
     ```
 
 5.  **Start the development server:**
@@ -58,8 +71,11 @@ This is the backend for Rentverse, a property rental application. It provides a 
 ## API Endpoints
 
 ### Auth
-*   `POST /api/auth/register` - Register a new user
-*   `POST /api/auth/login` - Login a user
+*   `POST /api/auth/register` - Register a new user (`TENANT` or `OWNER`).
+*   `POST /api/auth/login` - Login a user to get a JWT token.
+
+### Property (for Owners)
+*   `POST /api/owner/property` - Create a new property listing. Requires `OWNER` role.
 
 ## Testing with Postman
 
@@ -73,10 +89,10 @@ Here's how to test the API endpoints using Postman.
 *   **Body:** (raw, JSON)
     ```json
     {
-        "name": "Your Name",
-        "email": "your.email@example.com",
-        "password": "yourpassword",
-        "role": "TENANT" 
+        "name": "John Doe Owner",
+        "email": "owner@example.com",
+        "password": "password123",
+        "role": "OWNER"
     }
     ```
     *Note: The `role` can be either `TENANT` or `OWNER`.*
@@ -89,141 +105,42 @@ Here's how to test the API endpoints using Postman.
 *   **Body:** (raw, JSON)
     ```json
     {
-        "email": "your.email@example.com",
-        "password": "yourpassword"
+        "email": "owner@example.com",
+        "password": "password123"
     }
     ```
 *   **Response:**
-    The API will return a JWT token. Copy this token.
+    The API will return a JWT token. Copy this token for authenticated requests.
+    ```json
+    {
+        "statusCode": 200,
+        "data": {
+            "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        },
+        "message": "Login successful!",
+        "success": true
+    }
+    ```
 
 ### 3. Create a New Property (Owner Role Only)
 
 This endpoint is protected and can only be accessed by users with the `OWNER` role.
 
-*   **URL:** `POST http://localhost:3000/api/properties`
+*   **URL:** `POST http://localhost:3000/api/owner/property`
 *   **Authorization:**
     *   Go to the **Authorization** tab.
     *   Select **Type**: `Bearer Token`.
     *   In the **Token** field, paste the JWT token you received after logging in as an `OWNER`.
 *   **Body:**
-    *   Go to the **Body** tab.
-    *   Select the **form-data** option.
-    *   Add the following key-value pairs. Note that for file uploads, you must change the field type from `Text` to `File`.
-
-| Key             | Value                               | Description                  |
-| --------------- | ----------------------------------- | ---------------------------- |
-| `name`          | `Modern Apartment in City Center`   | Type: Text                   |
-| `address`       | `123 Main St, Metropolis`           | Type: Text                   |
-| `propertyType`  | `Apartment`                         | Type: Text                   |
-| `numberOfRooms` | `3`                                 | Type: Text                   |
-| `furnished`     | `true`                              | Type: Text                   |
-| `size`          | `1200`                              | Type: Text (in sqft or m²)   |
-| `price`         | `2500`                              | Type: Text (monthly rent)    |
-| `description`   | `A beautiful and spacious apartment.` | Type: Text                   |
-| `images`        | *(select image file(s))*            | **Type: File**. Can add multiple. |
-
----
-
-# Rentverse API (Bahasa Indonesia)
-
-Ini adalah backend untuk Rentverse, sebuah aplikasi penyewaan properti. Ini menyediakan RESTful API untuk mengelola pengguna, properti, dan otentikasi.
-
-## Fitur
-
-*   Registrasi dan otentikasi pengguna (login/logout)
-*   Otentikasi berbasis JWT
-*   Operasi CRUD untuk properti
-*   Unggah gambar untuk properti menggunakan Cloudinary
-*   Validasi DTO
-*   Middleware penanganan error
-
-## Teknologi yang Digunakan
-## Endpoint API
-
-### Auth
-*   `POST /api/auth/register` - Mendaftarkan pengguna baru
-*   `POST /api/auth/login` - Login pengguna
-
-## Pengujian dengan Postman
-
-Berikut cara menguji endpoint API menggunakan Postman.
-
-### 1. Registrasi
-
-*   **URL:** `POST http://localhost:3000/api/auth/register`
-*   **Headers:**
-    *   `Content-Type`: `application/json`
-*   **Body:** (raw, JSON)
-    ```json
-    {
-        "name": "Nama Anda",
-        "email": "email.anda@example.com",
-        "password": "katasandianda",
-        "role": "TENANT"
-    }
-    ```
-    *Catatan: `role` bisa berupa `TENANT` atau `OWNER`.*
-
-### 2. Login
-
-*   **URL:** `POST http://localhost:3000/api/auth/login`
-*   **Headers:**
-    *   `Content-Type`: `application/json`
-*   **Body:** (raw, JSON)
-    ```json
-    {
-        "email": "email.anda@example.com",
-        "password": "katasandianda"
-    }
-    ```
-*   **Respons:**
-    API akan mengembalikan token JWT. Salin token ini.
-
-### 3. Mengakses Rute Terproteksi
-
-Untuk endpoint yang memerlukan otentikasi:
-
-*   **Headers:**
-    *   `Authorization`: `Bearer <token_jwt_anda>` (ganti `<token_jwt_anda>` dengan token yang Anda terima setelah login).
-*   **ORM:** Prisma
-*   **Lainnya:** bcryptjs, cors, helmet, morgan, multer
-
-## Instalasi dan Pengaturan
-
-1.  **Clone repositori:**
-    ```bash
-    git clone https://github.com/cakratre/cakratre-rentverse-be.git
-    cd cakratre-rentverse-be
-    ```
-
-2.  **Instal dependensi:**
-    ```bash
-    npm install
-    ```
-
-3.  **Siapkan variabel lingkungan:**
-    Buat file `.env` di direktori root dan tambahkan variabel berikut:
-    ```
-    DATABASE_URL="file:./dev.db"
-    JWT_SECRET="rahasia_jwt_anda"
-    CLOUDINARY_CLOUD_NAME="nama_cloud_cloudinary_anda"
-    CLOUDINARY_API_KEY="api_key_cloudinary_anda"
-    CLOUDINARY_API_SECRET="api_secret_cloudinary_anda"
-    ```
-
-4.  **Jalankan migrasi database:**
-    ```bash
-    npx prisma migrate dev
-    ```
-
-5.  **Jalankan server pengembangan:**
-    ```bash
-    npm run dev
-    ```
-    Server akan berjalan di `http://localhost:3000`.
-
-## Endpoint API
-
-### Auth
-*   `POST /api/auth/register` - Mendaftarkan pengguna baru
-*   `POST /api/auth/login` - Login pengguna
+    *   Select `form-data`.
+    *   Add the following key-value pairs:
+        *   `name`: `Modern Apartment in City Center`
+        *   `address`: `123 Main Street, Metropolis`
+        *   `propertyType`: `Apartment`
+        *   `numberOfRooms`: `3`
+        *   `furnished`: `true`
+        *   `size`: `120`
+        *   `price`: `1500`
+        *   `description`: `A beautiful and spacious apartment with great views.`
+        *   `images`: (Set type to `File`) Select one or more image files (e.g., `.jpg`, `.png`). You can add multiple `images` keys for multiple files.
+        *   `listingType`: `GENERAL` (This is optional)

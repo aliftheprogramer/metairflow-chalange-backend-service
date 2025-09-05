@@ -6,7 +6,7 @@ import upload from '../../utils/upload';
 const router = Router();
 
 router.post(
-  '/',
+  '/property',
   protect,
   authorize('OWNER'),
   upload.array('images', 5),

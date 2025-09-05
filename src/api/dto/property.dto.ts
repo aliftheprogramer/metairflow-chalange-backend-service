@@ -1,14 +1,11 @@
 import {
   IsString,
   IsNotEmpty,
-  IsInt,
-  IsBoolean,
-  IsNumber,
-  Min,
+  IsNumberString,
+  IsBooleanString,
   IsOptional,
   IsEnum,
 } from 'class-validator';
-import { Type } from 'class-transformer';
 import { ListingType } from '@prisma/client';
 
 export class CreatePropertyDto {
@@ -24,24 +21,21 @@ export class CreatePropertyDto {
   @IsNotEmpty()
   propertyType!: string;
 
-  @IsInt()
-  @Type(() => Number)
-  @Min(1)
-  numberOfRooms!: number;
+  @IsNumberString()
+  @IsNotEmpty()
+  numberOfRooms!: string;
 
-  @IsBoolean()
-  @Type(() => Boolean)
-  furnished!: boolean;
+  @IsBooleanString()
+  @IsNotEmpty()
+  furnished!: string;
 
-  @IsInt()
-  @Type(() => Number)
-  @Min(1)
-  size!: number;
+  @IsNumberString()
+  @IsNotEmpty()
+  size!: string;
 
-  @IsNumber()
-  @Type(() => Number)
-  @Min(0)
-  price!: number;
+  @IsNumberString()
+  @IsNotEmpty()
+  price!: string;
 
   @IsString()
   @IsNotEmpty()
