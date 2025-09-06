@@ -42,6 +42,10 @@ export class CreatePropertyDto {
   @IsNotEmpty()
   price!: string;
 
+  @IsNumberString()
+  @IsOptional()
+  confidenceScore?: string;
+
   @IsString()
   @IsNotEmpty()
   description!: string;
@@ -80,6 +84,10 @@ export class UpdatePropertyDto {
   @IsOptional()
   @IsNumberString()
   price?: string;
+
+  @IsOptional()
+  @IsNumberString()
+  confidenceScore?: string;
 
   @IsOptional()
   @IsString()

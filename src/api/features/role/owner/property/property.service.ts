@@ -34,18 +34,21 @@ export const createProperty = async (
     const uploadPromises = files.map(file => uploadStream(file.buffer));
     const uploadResults = await Promise.all(uploadPromises);
 
-    // Konversi tipe data dari string ke tipe yang benar
+
     const processedData = {
       ...propertyData,
       numberOfRooms: parseInt(propertyData.numberOfRooms, 10),
       furnished: propertyData.furnished === 'true',
       size: parseInt(propertyData.size, 10),
       price: parseFloat(propertyData.price),
+      confidenceScore: propertyData.confidenceScore
+        ? parseFloat(propertyData.confidenceScore)
+        : undefined,
     };
 
     const newProperty = await prisma.property.create({
       data: {
-        ...processedData, // Gunakan data yang sudah diproses
+        ...processedData, 
         ownerId: ownerId,
         images: {
           create: uploadResults.map(result => ({
@@ -64,7 +67,6 @@ export const createProperty = async (
     return newProperty;
   } catch (error) {
     console.error('Error during property creation:', error);
-    // Cek apakah error berasal dari konversi tipe data
     if (error instanceof TypeError || error instanceof SyntaxError) {
          throw new ApiError(400, 'Invalid data format for numeric or boolean fields.');
     }
@@ -124,13 +126,12 @@ export const updateProperty = async (
   propertyId: string,
   ownerId: string,
   updateData: UpdatePropertyDto,
-  files?: Express.Multer.File[] // Tambahkan parameter files
+  files?: Express.Multer.File[] 
 ) => {
   try {
-    // Pertama, verifikasi bahwa properti ada dan dimiliki oleh pengguna
     const property = await prisma.property.findUnique({
       where: { id: propertyId },
-      include: { images: true }, // Sertakan gambar yang ada
+      include: { images: true }, 
     });
 
     if (!property) {
@@ -141,7 +142,7 @@ export const updateProperty = async (
       throw new ApiError(403, 'Forbidden: You are not the owner of this property.');
     }
 
-    // Proses dan konversi data teks yang masuk jika ada
+
     const processedData: { [key: string]: any } = {};
     if (updateData.name) processedData.name = updateData.name;
     if (updateData.address) processedData.address = updateData.address;
@@ -151,10 +152,9 @@ export const updateProperty = async (
     if (updateData.furnished !== undefined) processedData.furnished = updateData.furnished === 'true';
     if (updateData.size) processedData.size = parseInt(updateData.size, 10);
     if (updateData.price) processedData.price = parseFloat(updateData.price);
+    if (updateData.confidenceScore) processedData.confidenceScore = parseFloat(updateData.confidenceScore);
 
-    // Jika ada file baru yang diunggah, proses file tersebut
     if (files && files.length > 0) {
-      // 1. Hapus gambar lama dari Cloudinary
       if (property.images.length > 0) {
         const publicIds = property.images.map(image => {
           const parts = image.url.split('/');
@@ -164,14 +164,11 @@ export const updateProperty = async (
         await cloudinary.api.delete_resources(publicIds);
       }
 
-      // 2. Hapus record gambar lama dari database
       await prisma.propertyImage.deleteMany({ where: { propertyId } });
 
-      // 3. Unggah gambar baru
       const uploadPromises = files.map(file => uploadStream(file.buffer));
       const uploadResults = await Promise.all(uploadPromises);
 
-      // 4. Tambahkan data gambar baru untuk dibuat di database
       processedData.images = {
         create: uploadResults.map(result => ({
           url: result.secure_url,
@@ -179,7 +176,6 @@ export const updateProperty = async (
       };
     }
 
-    // Lakukan pembaruan
     const updatedProperty = await prisma.property.update({
       where: { id: propertyId },
       data: processedData,
@@ -203,7 +199,6 @@ export const updateProperty = async (
 
 export const deleteProperty = async (propertyId: string, ownerId: string) => {
   try {
-    // Verifikasi kepemilikan sebelum menghapus
     const property = await prisma.property.findUnique({
       where: { id: propertyId },
     });
@@ -216,8 +211,6 @@ export const deleteProperty = async (propertyId: string, ownerId: string) => {
       throw new ApiError(403, 'Forbidden: You are not the owner of this property.');
     }
 
-    // Hapus properti. Gambar di Cloudinary tidak dihapus di sini,
-    // namun record gambar di database akan terhapus karena onDelete: Cascade.
     await prisma.property.delete({
       where: { id: propertyId },
     });

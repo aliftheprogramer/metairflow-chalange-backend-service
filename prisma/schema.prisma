@@ -60,6 +60,7 @@ model Property {
   size          Int
   price         Float
   description   String
+  confidenceScore Float @default(0)
   status        PropertyStatus @default(Pending)
   ownerId String
   owner   User   @relation("OwnerProperties", fields: [ownerId], references: [id], onDelete: Restrict)
