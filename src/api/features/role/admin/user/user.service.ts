@@ -11,8 +11,23 @@ const userSelection = {
   updatedAt: true,
 };
 
-export const getAllUsers = async () => {
+/**
+ * Mengambil semua pengguna, dengan opsi filter berdasarkan role.
+ * @param role - (Opsional) Role pengguna untuk filtering.
+ */
+export const getAllUsers = async (role?: Role) => {
+  const where: { role?: Role } = {};
+
+  if (role) {
+    // Validasi apakah role yang diberikan valid
+    if (!Object.values(Role).includes(role)) {
+      throw new ApiError(400, `Invalid role specified. Valid roles are: ${Object.values(Role).join(', ')}`);
+    }
+    where.role = role;
+  }
+
   const users = await prisma.user.findMany({
+    where, 
     select: userSelection,
     orderBy: {
       createdAt: 'desc',
@@ -32,20 +47,4 @@ export const getUserById = async (userId: string) => {
   }
 
   return user;
-};
-
-export const getUsersByRole = async (role: Role) => {
-  if (!Object.values(Role).includes(role)) {
-    throw new ApiError(400, `Invalid role specified. Valid roles are: ${Object.values(Role).join(', ')}`);
-  }
-
-  const users = await prisma.user.findMany({
-    where: { role: role },
-    select: userSelection,
-    orderBy: {
-      createdAt: 'desc',
-    },
-  });
-
-  return users;
 };

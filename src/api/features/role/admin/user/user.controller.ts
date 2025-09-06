@@ -5,8 +5,16 @@ import { Role } from '@prisma/client';
 
 export const getAllUsers = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const users = await userService.getAllUsers();
-    res.status(200).json(new ApiResponse(200, users, 'All users fetched successfully.'));
+    // Ambil 'role' dari query string
+    const { role } = req.query;
+    const users = await userService.getAllUsers(role as Role | undefined);
+    
+    let message = 'All users fetched successfully.';
+    if (role) {
+      message = `Users with role '${role}' fetched successfully.`;
+    }
+
+    res.status(200).json(new ApiResponse(200, users, message));
   } catch (error) {
     next(error);
   }
@@ -17,16 +25,6 @@ export const getUserById = async (req: Request, res: Response, next: NextFunctio
     const { id } = req.params;
     const user = await userService.getUserById(id);
     res.status(200).json(new ApiResponse(200, user, 'User fetched successfully.'));
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const getUsersByRole = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const { role } = req.params;
-    const users = await userService.getUsersByRole(role as Role);
-    res.status(200).json(new ApiResponse(200, users, `Users with role '${role}' fetched successfully.`));
   } catch (error) {
     next(error);
   }
