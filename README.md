@@ -77,6 +77,10 @@ All `/api/owner` endpoints require authentication and the `Owner` role.
 *   `POST /api/auth/register` - Register a new user (`Tenant` or `Owner`).
 *   `POST /api/auth/login` - Login a user to get a JWT token.
 
+### Profile
+*   `GET /api/profile` - Get the profile of the currently logged-in user.
+*   `PUT /api/profile` - Update the profile of the currently logged-in user.
+
 ### Property (for Owners)
 *   `POST /api/owner/property` - Create a new property listing.
 *   `GET /api/owner/properties` - Get all properties owned by the logged-in user.
@@ -128,7 +132,41 @@ Here's how to test the API endpoints using Postman.
 *For all the following requests, go to the **Authorization** tab, select **Type**: `Bearer Token`, and paste the JWT token in the **Token** field.*
 ---
 
-### 3. Create a New Property
+### 3. Get User Profile
+
+*   **URL:** `GET http://localhost:3000/api/profile`
+*   **Authorization:** Bearer Token.
+*   No body is required.
+
+### 4. Update User Profile
+
+*   **URL:** `PUT http://localhost:3000/api/profile`
+*   **Authorization:** Bearer Token.
+*   **Headers:** `Content-Type`: `application/json`
+*   **Body:** (raw, JSON)
+    *   To update only the name:
+        ```json
+        {
+            "name": "John Doe Updated"
+        }
+        ```
+    *   To update the password:
+        ```json
+        {
+            "currentPassword": "password123",
+            "newPassword": "newpassword456"
+        }
+        ```
+    *   To update both name and password:
+         ```json
+        {
+            "name": "John Doe Updated Again",
+            "currentPassword": "newpassword456",
+            "newPassword": "anothernewpassword789"
+        }
+        ```
+
+### 5. Create a New Property
 
 *   **URL:** `POST http://localhost:3000/api/owner/property`
 *   **Body:**
@@ -144,20 +182,20 @@ Here's how to test the API endpoints using Postman.
         *   `description`: `A beautiful and spacious apartment with great views.`
         *   `images`: (Set type to `File`) Select one or more image files.
 
-### 4. Get All Owned Properties
+### 6. Get All Owned Properties
 
 *   **URL:** `GET http://localhost:3000/api/owner/properties`
 *   **Authorization:** Bearer Token.
 *   No body is required.
 
-### 5. Get a Specific Property
+### 7. Get a Specific Property
 
 *   **URL:** `GET http://localhost:3000/api/owner/property/<PROPERTY_ID>`
     *   Replace `<PROPERTY_ID>` with the ID of a property you created.
 *   **Authorization:** Bearer Token.
 *   No body is required.
 
-### 6. Update a Property
+### 8. Update a Property
 
 *   **URL:** `PUT http://localhost:3000/api/owner/property/<PROPERTY_ID>`
     *   Replace `<PROPERTY_ID>` with the ID of the property you want to update.
@@ -169,7 +207,7 @@ Here's how to test the API endpoints using Postman.
         *   `description`: `An updated description with a new price.`
     *   You can also optionally add new `images` files. If you do, all old images will be replaced.
 
-### 7. Delete a Property
+### 9. Delete a Property
 
 *   **URL:** `DELETE http://localhost:3000/api/owner/property/<PROPERTY_ID>`
     *   Replace `<PROPERTY_ID>` with the ID of the property you want to delete.

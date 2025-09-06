@@ -1,5 +1,5 @@
 // src/app.ts
-import 'reflect-metadata'; // <-- Pastikan ini ada di baris pertama
+import 'reflect-metadata'; 
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors'; 
 import helmet from 'helmet'; 
@@ -7,6 +7,7 @@ import morgan from 'morgan';
 import authRoutes from './api/features/auth/auth.routes';
 import ownerPropertyRoutes from './api/features/role/owner/property/property.routes'; 
 import adminPropertyRoutes from './api/features/role/admin/property/property.routes';
+import profileRoutes from './api/features/profile/profile.routes'; 
 import { ApiError } from './api/core/utils/errorHandler';
 import { ApiResponse } from './api/core/utils/apiResponse';
 
@@ -27,6 +28,7 @@ app.get('/', (req: Request, res: Response) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/owner', ownerPropertyRoutes);
 app.use('/api/admin', adminPropertyRoutes);
+app.use('/api/profile', profileRoutes); 
 
 // === ERROR HANDLING MIDDLEWARE ===
 
@@ -47,7 +49,6 @@ app.use(
       message = err.message;
       errors = err.errors;
     } else {
-      // Untuk error yang tidak terduga, log error-nya untuk debugging
       console.error('UNHANDLED ERROR:', err);
     }
 
@@ -55,8 +56,6 @@ app.use(
     if (errors.length > 0) {
       (response as any).errors = errors;
     }
-    
-    // Hapus properti 'success' jika tidak diperlukan dalam respons error
     delete (response as any).success;
 
 
