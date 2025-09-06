@@ -44,6 +44,11 @@ export const getPropertyById = async (req: Request, res: Response, next: NextFun
 export const updatePropertyStatus = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
+
+    if (!req.body || Object.keys(req.body).length === 0) {
+      return next(new ApiError(400, 'Request body is missing or empty.'));
+    }
+
     const statusDto = plainToInstance(UpdatePropertyStatusDto, req.body);
     const errors = await validate(statusDto);
     if (errors.length > 0) {
