@@ -1,12 +1,15 @@
 import { Router } from 'express';
+import { protect, authorize } from '../../../core/middlewares/auth.middleware';
 import propertyRoutes from './property/property.routes';
 import userRoutes from './user/user.routes';
 
 const router = Router();
 
-// Middleware sudah diterapkan di dalam file `propertyRoutes` dan `userRoutes`.
-// File ini hanya menggabungkan rute-rute tersebut.
-router.use(propertyRoutes); // Akan menangani /api/admin/property/*
-router.use('/users', userRoutes); // Akan menangani /api/admin/users/*
+// Terapkan middleware otentikasi dan otorisasi untuk semua rute admin
+router.use(protect, authorize('Admin'));
+
+// Pasang rute spesifik admin
+router.use('/property', propertyRoutes);
+router.use('/users', userRoutes);
 
 export default router;
