@@ -3,7 +3,6 @@ import bcrypt from 'bcryptjs';
 import { UpdateProfileDto } from './profile.dto';
 import { ApiError } from '../../core/utils/errorHandler';
 
-// Fungsi untuk mendapatkan profil pengguna berdasarkan ID
 export const getProfile = async (userId: string) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -24,7 +23,7 @@ export const getProfile = async (userId: string) => {
   return user;
 };
 
-// Fungsi untuk memperbarui profil pengguna
+
 export const updateProfile = async (userId: string, data: UpdateProfileDto) => {
   const { name, currentPassword, newPassword } = data;
 
@@ -35,12 +34,10 @@ export const updateProfile = async (userId: string, data: UpdateProfileDto) => {
 
   const updateData: { name?: string; password?: string } = {};
 
-  // Update nama jika ada
   if (name) {
     updateData.name = name;
   }
 
-  // Logika untuk update password
   if (newPassword) {
     if (!currentPassword) {
       throw new ApiError(400, 'Current password is required to set a new password.');
