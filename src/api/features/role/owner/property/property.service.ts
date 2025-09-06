@@ -1,3 +1,5 @@
+// src/api/features/role/owner/property/property.service.ts
+
 import prisma from '../../../../core/config/prisma';
 import cloudinary from '../../../../core/config/cloudinary';
 import { CreatePropertyDto, UpdatePropertyDto } from './property.dto';

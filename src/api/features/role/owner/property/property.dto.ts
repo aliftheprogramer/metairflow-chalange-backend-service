@@ -1,3 +1,5 @@
+// src/api/features/role/owner/property/property.dto.ts
+
 import {
   IsString,
   IsNotEmpty,

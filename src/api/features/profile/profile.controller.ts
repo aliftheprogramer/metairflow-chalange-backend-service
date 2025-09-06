@@ -1,3 +1,5 @@
+
+// src/api/features/profile/profile.controller.ts
 import { Request, Response, NextFunction } from 'express';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
@@ -8,7 +10,6 @@ import { ApiError } from '../../core/utils/errorHandler';
 
 export const getMyProfile = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    // req.user.id didapat dari middleware 'protect'
     const userProfile = await profileService.getProfile(req.user!.id);
     res.status(200).json(new ApiResponse(200, userProfile, 'Profile fetched successfully!'));
   } catch (error) {

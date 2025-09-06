@@ -1,3 +1,5 @@
+// src/api/features/role/admin/admin.routes.ts
+
 import { Router } from 'express';
 import { protect, authorize } from '../../../core/middlewares/auth.middleware';
 import propertyRoutes from './property/property.routes';

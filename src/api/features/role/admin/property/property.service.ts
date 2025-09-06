@@ -1,3 +1,5 @@
+// src/api/features/role/admin/property/property.service.ts
+
 import prisma from '../../../../core/config/prisma';
 import { ApiError } from '../../../../core/utils/errorHandler';
 import { UpdatePropertyStatusDto } from './property.dto';

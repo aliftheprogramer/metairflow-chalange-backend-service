@@ -1,3 +1,5 @@
+// src/api/features/role/admin/user/user.service.ts
+
 import prisma from '../../../../core/config/prisma';
 import { ApiError } from '../../../../core/utils/errorHandler';
 import { Role } from '@prisma/client';

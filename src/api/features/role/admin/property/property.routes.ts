@@ -1,3 +1,5 @@
+// src/api/features/role/admin/property/property.routes.ts
+
 import { Router } from "express";
 import * as propertyController from "./property.controller";
 import {

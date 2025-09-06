@@ -6,7 +6,7 @@ import helmet from 'helmet';
 import morgan from 'morgan'; 
 import authRoutes from './api/features/auth/auth.routes';
 import ownerPropertyRoutes from './api/features/role/owner/property/property.routes'; 
-import adminRoutes from './api/features/role/admin/admin.routes'; // <-- Impor rute admin utama
+import adminRoutes from './api/features/role/admin/admin.routes'; 
 import profileRoutes from './api/features/profile/profile.routes'; 
 import { ApiError } from './api/core/utils/errorHandler';
 import { ApiResponse } from './api/core/utils/apiResponse';

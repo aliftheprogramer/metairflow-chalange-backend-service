@@ -1,3 +1,5 @@
+// src/api/features/role/admin/user/user.routes.ts
+
 import { Router } from 'express';
 import * as userController from './user.controller';
 import { protect, authorize } from '../../../../core/middlewares/auth.middleware';

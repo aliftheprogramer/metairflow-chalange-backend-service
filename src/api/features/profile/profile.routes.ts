@@ -1,3 +1,5 @@
+// src/api/features/profile/profile.routes.ts
+
 import { Router } from 'express';
 import * as profileController from './profile.controller';
 import { protect } from '../../core/middlewares/auth.middleware';

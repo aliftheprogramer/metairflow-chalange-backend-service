@@ -1,3 +1,5 @@
+// src/api/features/role/admin/property/property.controller.ts
+
 import { Request, Response, NextFunction } from 'express';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';

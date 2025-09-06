@@ -1,3 +1,5 @@
+// src/api/features/profile/profile.service.ts
+
 import prisma from '../../core/config/prisma';
 import bcrypt from 'bcryptjs';
 import { UpdateProfileDto } from './profile.dto';
