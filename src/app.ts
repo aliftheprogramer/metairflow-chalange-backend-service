@@ -6,7 +6,7 @@ import helmet from 'helmet';
 import morgan from 'morgan'; 
 import authRoutes from './api/features/auth/auth.routes';
 import ownerPropertyRoutes from './api/features/role/owner/property/property.routes'; 
-import adminPropertyRoutes from './api/features/role/admin/property/property.routes';
+import adminRoutes from './api/features/role/admin/admin.routes'; // <-- Impor rute admin utama
 import profileRoutes from './api/features/profile/profile.routes'; 
 import { ApiError } from './api/core/utils/errorHandler';
 import { ApiResponse } from './api/core/utils/apiResponse';
@@ -27,7 +27,7 @@ app.get('/', (req: Request, res: Response) => {
 });
 app.use('/api/auth', authRoutes);
 app.use('/api/owner', ownerPropertyRoutes);
-app.use('/api/admin', adminPropertyRoutes);
+app.use('/api/admin', adminRoutes); 
 app.use('/api/profile', profileRoutes); 
 
 // === ERROR HANDLING MIDDLEWARE ===

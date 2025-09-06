@@ -96,6 +96,11 @@ All `/api/admin` endpoints require authentication and the `Admin` role.
 *   `GET /api/admin/property/:id` - Get a specific property by its ID.
 *   `PUT /api/admin/property/:id` - Update the status of a property (e.g., `Pending`, `Approved`, `Rejected`).
 
+### User Management (for Admins)
+*   `GET /api/admin/users` - Get all users.
+*   `GET /api/admin/users/:id` - Get a specific user by their ID.
+*   `GET /api/admin/users/role/:role` - Get all users with a specific role (e.g., `Owner`, `Tenant`).
+
 ## Testing with Postman
 
 Here's how to test the API endpoints using Postman.
@@ -265,3 +270,23 @@ To test the admin endpoints, you first need to log in as an admin. The admin use
             "status": "Pending"
         }
         ```
+
+#### 4. Get All Users (Admin)
+
+*   **URL:** `GET http://localhost:3000/api/admin/users`
+*   **Authorization:** Bearer Token (Admin).
+*   No body is required.
+
+#### 5. Get User by ID (Admin)
+
+*   **URL:** `GET http://localhost:3000/api/admin/users/<USER_ID>`
+    *   Replace `<USER_ID>` with the ID of the user you want to fetch.
+*   **Authorization:** Bearer Token (Admin).
+*   No body is required.
+
+#### 6. Get Users by Role (Admin)
+
+*   **URL:** `GET http://localhost:3000/api/admin/users/role/<ROLE>`
+    *   Replace `<ROLE>` with either `Owner`, `Tenant`, or `Admin`.
+*   **Authorization:** Bearer Token (Admin).
+*   No body is required.
