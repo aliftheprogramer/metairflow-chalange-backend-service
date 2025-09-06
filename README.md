@@ -84,6 +84,14 @@ All `/api/owner` endpoints require authentication and the `Owner` role.
 *   `PUT /api/owner/property/:id` - Update an existing property.
 *   `DELETE /api/owner/property/:id` - Delete a property.
 
+### Property (for Admins)
+All `/api/admin` endpoints require authentication and the `Admin` role.
+
+*   `GET /api/admin/property` - Get all properties from all users.
+*   `GET /api/admin/property/owner/:ownerId` - Get all properties for a specific owner.
+*   `GET /api/admin/property/:id` - Get a specific property by its ID.
+*   `PUT /api/admin/property/:id` - Update the status of a property (e.g., `Pending`, `Approved`, `Rejected`).
+
 ## Testing with Postman
 
 Here's how to test the API endpoints using Postman.
@@ -166,4 +174,56 @@ Here's how to test the API endpoints using Postman.
 *   **URL:** `DELETE http://localhost:3000/api/owner/property/<PROPERTY_ID>`
     *   Replace `<PROPERTY_ID>` with the ID of the property you want to delete.
 *   **Authorization:** Bearer Token.
-*
+
+### Testing Admin Endpoints
+
+To test the admin endpoints, you first need to log in as an admin. The admin user is created during the database seeding process (`npx prisma migrate reset`).
+
+#### 1. Login as Admin
+
+*   **URL:** `POST http://localhost:3000/api/auth/login`
+*   **Headers:** `Content-Type`: `application/json`
+*   **Body:** (raw, JSON) - Use the credentials from your `.env` file.
+    ```json
+    {
+        "email": "admin@rentverse.com",
+        "password": "supersecretpassword"
+    }
+    ```
+*   **Response:** Copy the new JWT token. Use this token for all admin requests.
+
+---
+*For all the following admin requests, update the Bearer Token with the one you received from the admin login.*
+---
+
+#### 2. Get All Properties (Admin)
+
+*   **URL:** `GET http://localhost:3000/api/admin/property`
+*   **Authorization:** Bearer Token (Admin).
+*   No body is required. This will fetch all properties from all owners.
+
+#### 3. Update Property Status (Admin)
+
+*   **URL:** `PUT http://localhost:3000/api/admin/property/<PROPERTY_ID>`
+    *   Replace `<PROPERTY_ID>` with the ID of the property you want to update.
+*   **Authorization:** Bearer Token (Admin).
+*   **Headers:** `Content-Type`: `application/json`
+*   **Body:** (raw, JSON)
+    *   To approve a property:
+        ```json
+        {
+            "status": "Approved"
+        }
+        ```
+    *   To reject a property:
+        ```json
+        {
+            "status": "Rejected"
+        }
+        ```
+    *   To set a property as pending:
+        ```json
+        {
+            "status": "Pending"
+        }
+        ```
