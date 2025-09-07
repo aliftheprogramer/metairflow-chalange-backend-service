@@ -79,15 +79,15 @@ model PropertyImage {
 
 
 model Rent {
-  id        String   @id @default(uuid())
-  startDate DateTime
-  endDate   DateTime
-  totalRent Float
-  status    RentStatus @default(Active)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  propertyId String
-  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
-  tenantId String
-  tenant   User     @relation("TenantRentals", fields: [tenantId], references: [id], onDelete: Restrict)
+  id           String   @id @default(uuid())
+  startDate    DateTime
+  duration     Int 
+  rentalAmount Float
+  status       RentStatus @default(Active)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  propertyId   String
+  property     Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  tenantId     String
+  tenant       User     @relation("TenantRentals", fields: [tenantId], references: [id], onDelete: Restrict)
 }
