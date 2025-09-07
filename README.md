@@ -183,6 +183,7 @@ Here's how to test the API endpoints using Postman.
         *   `furnished`: `true`
         *   `size`: `120`
         *   `price`: `1500`
+        *   `confidenceScore`: `0.95` (Optional)
         *   `description`: `A beautiful and spacious apartment with great views.`
         *   `images`: (Set type to `File`) Select one or more image files.
 
@@ -229,7 +230,7 @@ To test the admin endpoints, you first need to log in as an admin. The admin use
     ```json
     {
         "email": "admin@rentverse.com",
-        "password": "supersecretpassword"
+        "password": "password123"
     }
     ```
 *   **Response:** Copy the new JWT token. Use this token for all admin requests.
