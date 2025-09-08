@@ -81,11 +81,13 @@ model PropertyImage {
 model Rent {
   id           String   @id @default(uuid())
   startDate    DateTime
+  endDate      DateTime
   duration     Int 
   rentalAmount Float
   status       RentStatus @default(Active)
+  eSignature   String   // Added based on form
+  eMaterai     String   // Added based on form
   createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
   propertyId   String
   property     Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   tenantId     String

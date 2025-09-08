@@ -1,12 +1,9 @@
 import { Router } from "express";
-import { PropertyController } from "./property.controller";
+import { getAllProperties, getPropertyById } from "./property.controller";
 
 const router = Router();
 
-// GET /api/tenant/properties?propertyType=Condo
-router.get("/", PropertyController.getAllProperties);
-
-// GET /api/tenant/properties/uuid-of-property
-router.get("/:id", PropertyController.getPropertyById);
+router.get("/", getAllProperties);
+router.get("/:id", getPropertyById);
 
 export default router;

@@ -10,7 +10,7 @@ import adminRoutes from './api/features/role/admin/admin.routes';
 import profileRoutes from './api/features/profile/profile.routes'; 
 import { ApiError } from './api/core/utils/errorHandler';
 import { ApiResponse } from './api/core/utils/apiResponse';
-import tenantPropertyRoutes from './api/features/role/tenant/property/property.routes';
+import tenantRoutes from './api/features/role/tenant/tenant.routes';
 
 const app = express();
 
@@ -26,7 +26,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api/owner', ownerPropertyRoutes);
 app.use('/api/admin', adminRoutes); 
-app.use('/api/tenant/properties', tenantPropertyRoutes);
+app.use('/api/tenant', tenantRoutes); 
 app.use('/api/profile', profileRoutes); 
 
 
