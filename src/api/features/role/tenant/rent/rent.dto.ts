@@ -1,4 +1,11 @@
-import { IsDateString, IsInt, IsNotEmpty, IsPositive, IsString } from "class-validator";
+import {
+  IsDateString,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsPositive,
+  IsString,
+} from "class-validator";
 
 export class CreateRentDto {
   @IsNotEmpty()
@@ -10,11 +17,11 @@ export class CreateRentDto {
   @IsPositive()
   duration!: number; // Duration in days
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
-  eSignature!: string;
+  eSignature?: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
-  eMaterai!: string;
+  eMaterai?: string;
 }

@@ -85,8 +85,8 @@ model Rent {
   duration     Int 
   rentalAmount Float
   status       RentStatus @default(Active)
-  eSignature   String   // Added based on form
-  eMaterai     String   // Added based on form
+  eSignature   String?   
+  eMaterai     String?   
   createdAt    DateTime @default(now())
   propertyId   String
   property     Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
