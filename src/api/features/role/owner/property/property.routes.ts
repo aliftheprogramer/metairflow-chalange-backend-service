@@ -3,13 +3,13 @@
 import { Router } from 'express';
 import * as propertyController from './property.controller';
 import { protect, authorize } from '../../../../core/middlewares/auth.middleware';
-import upload from '../../../../core/utils/upload';
+import { propertyUpload } from '../../../../core/utils/upload'; 
 
 const router = Router();
 router.use(protect, authorize('Owner'));
 router.post(
   '/property',
-  upload.array('images', 5),
+  propertyUpload, 
   propertyController.createProperty
 );
 
@@ -22,7 +22,7 @@ router.get(
 
 router.put(
   '/property/:id',
-  upload.array('images', 5),
+  propertyUpload, // <-- Gunakan middleware baru
   propertyController.updateProperty
 );
 

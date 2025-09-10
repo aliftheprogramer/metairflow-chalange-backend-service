@@ -1,14 +1,31 @@
-// src/api/features/role/owner/property/property.service.ts
-
 import prisma from '../../../../core/config/prisma';
 import cloudinary from '../../../../core/config/cloudinary';
 import { CreatePropertyDto, UpdatePropertyDto } from './property.dto';
 import { ApiError } from '../../../../core/utils/errorHandler';
+import * as crypto from 'crypto'; // <-- Import crypto
 
-const uploadStream = (fileBuffer: Buffer): Promise<any> => {
+
+// --- FUNGSI ENKRIPSI ---
+const algorithm = 'aes-256-cbc';
+const secretKey = process.env.FILE_ENCRYPTION_KEY; 
+
+if (!secretKey || secretKey.length !== 32) {
+  throw new Error('FILE_ENCRYPTION_KEY must be a 32-character string in .env file.');
+}
+
+const encrypt = (buffer: Buffer): { iv: string; encryptedData: Buffer } => {
+  const iv = crypto.randomBytes(16); // Generate a random Initialization Vector
+  const cipher = crypto.createCipheriv(algorithm, Buffer.from(secretKey), iv);
+  const encryptedData = Buffer.concat([cipher.update(buffer), cipher.final()]);
+  return { iv: iv.toString('hex'), encryptedData };
+};
+
+// --- AKHIR FUNGSI ENKRIPSI ---
+
+const uploadStream = (fileBuffer: Buffer, folder: string): Promise<any> => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder: 'properties' },
+      { folder: folder, resource_type: 'raw' }, // Gunakan 'raw' untuk file terenkripsi
       (error, result) => {
         if (result) {
           resolve(result);
@@ -24,52 +41,70 @@ const uploadStream = (fileBuffer: Buffer): Promise<any> => {
 export const createProperty = async (
   propertyData: CreatePropertyDto,
   ownerId: string,
-  files: Express.Multer.File[]
+  files: { [fieldname: string]: Express.Multer.File[] }
 ) => {
-  if (!files || files.length === 0) {
+  const imageFiles = files['images'];
+  const certificateFile = files['ownershipCertificate']?.[0];
+
+  if (!imageFiles || imageFiles.length === 0) {
     throw new ApiError(400, 'At least one image is required.');
   }
 
   try {
-    const uploadPromises = files.map(file => uploadStream(file.buffer));
+    const uploadPromises = imageFiles.map(file => uploadStream(file.buffer, 'properties'));
     const uploadResults = await Promise.all(uploadPromises);
 
+    let certificateUrl: string | undefined;
+    let certificateIv: string | undefined;
 
-    const processedData = {
-      ...propertyData,
-      numberOfRooms: parseInt(propertyData.numberOfRooms, 10),
-      furnished: propertyData.furnished === 'true',
-      size: parseInt(propertyData.size, 10),
-      price: parseFloat(propertyData.price),
-      confidenceScore: propertyData.confidenceScore
-        ? parseFloat(propertyData.confidenceScore)
-        : undefined,
-    };
+    if (certificateFile) {
+      const { iv, encryptedData } = encrypt(certificateFile.buffer);
+      const certificateUploadResult = await uploadStream(encryptedData, 'certificates');
+      certificateUrl = certificateUploadResult.secure_url;
+      certificateIv = iv;
+    }
 
     const newProperty = await prisma.property.create({
       data: {
-        ...processedData, 
-        ownerId: ownerId,
+        name: propertyData.name,
+        propertyType: propertyData.propertyType,
+        description: propertyData.description,
+        owner: {
+          connect: {
+            id: ownerId,
+          },
+        },
+        numberOfRooms: parseInt(propertyData.numberOfRooms, 10),
+        furnished: propertyData.furnished === 'true',
+        size: parseInt(propertyData.size, 10),
+        price: parseFloat(propertyData.price),
+        confidenceScore: propertyData.confidenceScore
+          ? parseFloat(propertyData.confidenceScore)
+          : undefined,
+        address: {
+          create: propertyData.address,
+        },
         images: {
           create: uploadResults.map(result => ({
             url: result.secure_url,
           })),
         },
+        // --- TAMBAHKAN DATA SERTIFIKAT ---
+        ownershipCertificateUrl: certificateUrl,
+        ownershipCertificateIv: certificateIv,
       },
       include: {
         images: true,
         owner: {
           select: { id: true, name: true, email: true },
         },
+        address: true,
       },
     });
 
     return newProperty;
   } catch (error) {
     console.error('Error during property creation:', error);
-    if (error instanceof TypeError || error instanceof SyntaxError) {
-         throw new ApiError(400, 'Invalid data format for numeric or boolean fields.');
-    }
     throw new ApiError(500, 'Failed to create property. Please try again.');
   }
 };
@@ -83,6 +118,7 @@ export const getAllProperties = async (ownerId: string) => {
         owner: {
           select: { id: true, name: true, email: true },
         },
+        address: true,
       },
     });
     return properties;
@@ -101,6 +137,7 @@ export const getPropertyById = async (propertyId: string, ownerId: string) => {
         owner: {
           select: { id: true, name: true, email: true },
         },
+        address: true,
       },
     });
 
@@ -126,12 +163,12 @@ export const updateProperty = async (
   propertyId: string,
   ownerId: string,
   updateData: UpdatePropertyDto,
-  files?: Express.Multer.File[] 
+  files?: { [fieldname: string]: Express.Multer.File[] }
 ) => {
   try {
     const property = await prisma.property.findUnique({
       where: { id: propertyId },
-      include: { images: true }, 
+      include: { images: true },
     });
 
     if (!property) {
@@ -142,48 +179,78 @@ export const updateProperty = async (
       throw new ApiError(403, 'Forbidden: You are not the owner of this property.');
     }
 
+    const { address, ...propertyFields } = updateData;
+    const dataToUpdate: any = { ...propertyFields };
 
-    const processedData: { [key: string]: any } = {};
-    if (updateData.name) processedData.name = updateData.name;
-    if (updateData.address) processedData.address = updateData.address;
-    if (updateData.propertyType) processedData.propertyType = updateData.propertyType;
-    if (updateData.description) processedData.description = updateData.description;
-    if (updateData.numberOfRooms) processedData.numberOfRooms = parseInt(updateData.numberOfRooms, 10);
-    if (updateData.furnished !== undefined) processedData.furnished = updateData.furnished === 'true';
-    if (updateData.size) processedData.size = parseInt(updateData.size, 10);
-    if (updateData.price) processedData.price = parseFloat(updateData.price);
-    if (updateData.confidenceScore) processedData.confidenceScore = parseFloat(updateData.confidenceScore);
+    // Convert string values to appropriate types
+    if (updateData.numberOfRooms) dataToUpdate.numberOfRooms = parseInt(updateData.numberOfRooms, 10);
+    if (updateData.furnished !== undefined) dataToUpdate.furnished = updateData.furnished === 'true';
+    if (updateData.size) dataToUpdate.size = parseInt(updateData.size, 10);
+    if (updateData.price) dataToUpdate.price = parseFloat(updateData.price);
+    if (updateData.confidenceScore) dataToUpdate.confidenceScore = parseFloat(updateData.confidenceScore);
 
-    if (files && files.length > 0) {
-      if (property.images.length > 0) {
-        const publicIds = property.images.map(image => {
-          const parts = image.url.split('/');
-          const publicIdWithExtension = parts.slice(-2).join('/');
-          return publicIdWithExtension.substring(0, publicIdWithExtension.lastIndexOf('.'));
-        });
-        await cloudinary.api.delete_resources(publicIds);
+    // Handle address update
+    if (address) {
+      await prisma.propertyAddress.update({
+        where: { id: property.addressId },
+        data: address,
+      });
+    }
+
+    // --- PERBAIKAN LOGIKA FILE HANDLING ---
+    if (files) {
+      const imageFiles = files['images'];
+      const certificateFile = files['ownershipCertificate']?.[0];
+
+      // Handle images update
+      if (imageFiles && imageFiles.length > 0) {
+        if (property.images.length > 0) {
+          const publicIds = property.images.map(image => {
+            const parts = image.url.split('/');
+            const publicIdWithExtension = parts.slice(-2).join('/');
+            return publicIdWithExtension.substring(0, publicIdWithExtension.lastIndexOf('.'));
+          });
+          await cloudinary.api.delete_resources(publicIds);
+        }
+
+        await prisma.propertyImage.deleteMany({ where: { propertyId } });
+
+        const uploadPromises = imageFiles.map(file => uploadStream(file.buffer, 'properties'));
+        const uploadResults = await Promise.all(uploadPromises);
+
+        dataToUpdate.images = {
+          create: uploadResults.map(result => ({
+            url: result.secure_url,
+          })),
+        };
       }
 
-      await prisma.propertyImage.deleteMany({ where: { propertyId } });
+      // Handle certificate update
+      if (certificateFile) {
+        // Delete old certificate if it exists
+        if (property.ownershipCertificateUrl) {
+          const parts = property.ownershipCertificateUrl.split('/');
+          const publicIdWithExtension = parts.slice(-2).join('/');
+          const publicId = publicIdWithExtension.substring(0, publicIdWithExtension.lastIndexOf('.'));
+          await cloudinary.api.delete_resources([publicId], { resource_type: 'raw' });
+        }
 
-      const uploadPromises = files.map(file => uploadStream(file.buffer));
-      const uploadResults = await Promise.all(uploadPromises);
-
-      processedData.images = {
-        create: uploadResults.map(result => ({
-          url: result.secure_url,
-        })),
-      };
+        const { iv, encryptedData } = encrypt(certificateFile.buffer);
+        const certificateUploadResult = await uploadStream(encryptedData, 'certificates');
+        dataToUpdate.ownershipCertificateUrl = certificateUploadResult.secure_url;
+        dataToUpdate.ownershipCertificateIv = iv;
+      }
     }
 
     const updatedProperty = await prisma.property.update({
       where: { id: propertyId },
-      data: processedData,
+      data: dataToUpdate,
       include: {
         images: true,
         owner: {
           select: { id: true, name: true, email: true },
         },
+        address: true,
       },
     });
 

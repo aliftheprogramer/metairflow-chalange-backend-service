@@ -10,19 +10,36 @@ import { ApiError } from '../../../../core/utils/errorHandler';
 
 export const createProperty = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const propertyDto = plainToInstance(CreatePropertyDto, req.body);
-    const errors = await validate(propertyDto);
-    if (errors.length > 0) {
-      return next(new ApiError(400, 'Validation failed', errors));
+    const ownerId = req.user!.id;
+    const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+    if (req.body.address && typeof req.body.address === 'string') {
+      try {
+        req.body.address = JSON.parse(req.body.address);
+      } catch (e) {
+        throw new ApiError(400, 'Invalid address format. It should be a valid JSON string.');
+      }
     }
 
-    const files = req.files as Express.Multer.File[];
+    const propertyDto = plainToInstance(CreatePropertyDto, req.body);
+    const errors = await validate(propertyDto);
+
+    if (errors.length > 0) {
+      // Gunakan ApiError untuk error validasi
+      const formattedErrors = errors.map(err => ({
+        property: err.property,
+        constraints: err.constraints,
+        children: err.children?.map(c => ({ property: c.property, constraints: c.constraints })),
+      }));
+      throw new ApiError(400, 'Validation failed', formattedErrors);
+    }
+
     const newProperty = await propertyService.createProperty(
       propertyDto,
-      req.user!.id,
+      ownerId,
       files
     );
 
+    // Gunakan ApiResponse untuk sukses
     res.status(201).json(
       new ApiResponse(201, newProperty, 'Property created successfully!')
     );
@@ -44,8 +61,9 @@ export const getAllProperties = async (req: Request, res: Response, next: NextFu
 
 export const getPropertyById = async (req: Request, res: Response, next: NextFunction) => {
   try {
+    const ownerId = req.user!.id;
     const { id } = req.params;
-    const property = await propertyService.getPropertyById(id, req.user!.id);
+    const property = await propertyService.getPropertyById(id, ownerId);
     res.status(200).json(
       new ApiResponse(200, property, 'Property fetched successfully!')
     );
@@ -57,13 +75,30 @@ export const getPropertyById = async (req: Request, res: Response, next: NextFun
 export const updateProperty = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
-    const propertyDto = plainToInstance(UpdatePropertyDto, req.body);
-    const errors = await validate(propertyDto);
-    if (errors.length > 0) {
-      return next(new ApiError(400, 'Validation failed', errors));
+    // Perbaikan Tipe: req.files adalah objek, bukan array
+    const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+
+    if (req.body.address && typeof req.body.address === 'string') {
+      try {
+        req.body.address = JSON.parse(req.body.address);
+      } catch (e) {
+        // Gunakan ApiError untuk konsistensi
+        throw new ApiError(400, 'Invalid address format. It should be a valid JSON string.');
+      }
     }
 
-    const files = req.files as Express.Multer.File[];
+    const propertyDto = plainToInstance(UpdatePropertyDto, req.body);
+    const errors = await validate(propertyDto);
+
+    if (errors.length > 0) {
+      // Gunakan ApiError untuk error validasi
+      const formattedErrors = errors.map(err => ({
+        property: err.property,
+        constraints: err.constraints,
+        children: err.children?.map(c => ({ property: c.property, constraints: c.constraints })),
+      }));
+      throw new ApiError(400, 'Validation failed', formattedErrors);
+    }
 
     const updatedProperty = await propertyService.updateProperty(
       id,

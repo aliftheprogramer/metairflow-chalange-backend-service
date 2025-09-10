@@ -3,21 +3,62 @@
 import {
   IsString,
   IsNotEmpty,
+  IsEnum,
   IsNumberString,
   IsBooleanString,
-  IsEnum,
   IsOptional,
+  IsObject,
+  ValidateNested,
+  IsNumber,
+  IsLatitude,
+  IsLongitude,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import { PropertyType } from '@prisma/client';
+
+export class AddressDto {
+  @IsLatitude()
+  @Type(() => Number)
+  lat!: number;
+
+  @IsLongitude()
+  @Type(() => Number)
+  lon!: number;
+
+  @IsString()
+  @IsNotEmpty()
+  streetName!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  buildingName!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  area!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  town!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  state!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  country!: string;
+}
 
 export class CreatePropertyDto {
   @IsString()
   @IsNotEmpty()
   name!: string;
 
-  @IsString()
-  @IsNotEmpty()
-  address!: string;
+  @IsObject()
+  @ValidateNested()
+  @Type(() => AddressDto)
+  address!: AddressDto;
 
   @IsEnum(PropertyType, {
     message:
@@ -58,9 +99,10 @@ export class UpdatePropertyDto {
   name?: string;
 
   @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  address?: string;
+  @IsObject()
+  @ValidateNested()
+  @Type(() => AddressDto)
+  address?: AddressDto;
 
   @IsOptional()
   @IsEnum(PropertyType, {

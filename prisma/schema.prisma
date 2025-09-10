@@ -39,57 +39,72 @@ enum PropertyType {
 // === MODELS ===
 
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  name      String
-  password  String
-  role      Role     @default(Owner)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id              String     @id @default(uuid())
+  email           String     @unique
+  name            String
+  password        String
+  role            Role       @default(Owner)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
   ownedProperties Property[] @relation("OwnerProperties")
   rentals         Rent[]     @relation("TenantRentals")
 }
 
+model PropertyAddress {
+  id           String    @id @default(uuid())
+  lat          Float
+  lon          Float
+  streetName   String
+  buildingName String
+  area         String
+  town         String
+  state        String
+  country      String
+  property     Property?
+}
+
 model Property {
-  id            String      @id @default(uuid())
-  name          String
-  address       String
-  propertyType  PropertyType
-  numberOfRooms Int
-  furnished     Boolean
-  size          Int
-  price         Float
-  description   String
-  confidenceScore Float @default(0)
-  status        PropertyStatus @default(Pending)
-  ownerId String
-  owner   User   @relation("OwnerProperties", fields: [ownerId], references: [id], onDelete: Restrict)
-  rentals Rent[] 
-  images  PropertyImage[] 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                      String          @id @default(uuid())
+  name                    String
+  addressId               String          @unique
+  address                 PropertyAddress @relation(fields: [addressId], references: [id], onDelete: Cascade)
+  propertyType            PropertyType
+  numberOfRooms           Int
+  furnished               Boolean
+  size                    Int
+  price                   Float
+  description             String
+  confidenceScore         Float           @default(0)
+  status                  PropertyStatus  @default(Pending)
+  ownershipCertificateUrl String? 
+  ownershipCertificateIv  String? 
+  ownerId   String
+  owner     User            @relation("OwnerProperties", fields: [ownerId], references: [id], onDelete: Restrict)
+  rentals   Rent[]
+  images    PropertyImage[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
 }
 
 model PropertyImage {
-  id         String @id @default(uuid())
-  url        String 
+  id         String   @id @default(uuid())
+  url        String
   propertyId String
   property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
 }
 
-
 model Rent {
-  id           String   @id @default(uuid())
+  id           String     @id @default(uuid())
   startDate    DateTime
   endDate      DateTime
-  duration     Int 
+  duration     Int
   rentalAmount Float
   status       RentStatus @default(Active)
-  eSignature   String?   
-  eMaterai     String?   
-  createdAt    DateTime @default(now())
+  eSignature   String?
+  eMaterai     String?
+  createdAt    DateTime   @default(now())
   propertyId   String
-  property     Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  property     Property   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   tenantId     String
-  tenant       User     @relation("TenantRentals", fields: [tenantId], references: [id], onDelete: Restrict)
+  tenant       User       @relation("TenantRentals", fields: [tenantId], references: [id], onDelete: Restrict)
 }
