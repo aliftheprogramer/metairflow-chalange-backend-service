@@ -24,7 +24,6 @@ export const createProperty = async (req: Request, res: Response, next: NextFunc
     const errors = await validate(propertyDto);
 
     if (errors.length > 0) {
-      // Gunakan ApiError untuk error validasi
       const formattedErrors = errors.map(err => ({
         property: err.property,
         constraints: err.constraints,
@@ -38,8 +37,6 @@ export const createProperty = async (req: Request, res: Response, next: NextFunc
       ownerId,
       files
     );
-
-    // Gunakan ApiResponse untuk sukses
     res.status(201).json(
       new ApiResponse(201, newProperty, 'Property created successfully!')
     );

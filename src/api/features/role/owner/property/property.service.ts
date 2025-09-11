@@ -4,8 +4,6 @@ import { CreatePropertyDto, UpdatePropertyDto } from './property.dto';
 import { ApiError } from '../../../../core/utils/errorHandler';
 import * as crypto from 'crypto'; // <-- Import crypto
 
-
-// --- FUNGSI ENKRIPSI ---
 const algorithm = 'aes-256-cbc';
 const secretKey = process.env.FILE_ENCRYPTION_KEY; 
 
@@ -14,18 +12,16 @@ if (!secretKey || secretKey.length !== 32) {
 }
 
 const encrypt = (buffer: Buffer): { iv: string; encryptedData: Buffer } => {
-  const iv = crypto.randomBytes(16); // Generate a random Initialization Vector
+  const iv = crypto.randomBytes(16); 
   const cipher = crypto.createCipheriv(algorithm, Buffer.from(secretKey), iv);
   const encryptedData = Buffer.concat([cipher.update(buffer), cipher.final()]);
   return { iv: iv.toString('hex'), encryptedData };
 };
 
-// --- AKHIR FUNGSI ENKRIPSI ---
-
 const uploadStream = (fileBuffer: Buffer, folder: string): Promise<any> => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder: folder, resource_type: 'raw' }, // Gunakan 'raw' untuk file terenkripsi
+      { folder: folder, resource_type: 'raw' }, 
       (error, result) => {
         if (result) {
           resolve(result);
@@ -89,7 +85,6 @@ export const createProperty = async (
             url: result.secure_url,
           })),
         },
-        // --- TAMBAHKAN DATA SERTIFIKAT ---
         ownershipCertificateUrl: certificateUrl,
         ownershipCertificateIv: certificateIv,
       },
@@ -182,14 +177,12 @@ export const updateProperty = async (
     const { address, ...propertyFields } = updateData;
     const dataToUpdate: any = { ...propertyFields };
 
-    // Convert string values to appropriate types
     if (updateData.numberOfRooms) dataToUpdate.numberOfRooms = parseInt(updateData.numberOfRooms, 10);
     if (updateData.furnished !== undefined) dataToUpdate.furnished = updateData.furnished === 'true';
     if (updateData.size) dataToUpdate.size = parseInt(updateData.size, 10);
     if (updateData.price) dataToUpdate.price = parseFloat(updateData.price);
     if (updateData.confidenceScore) dataToUpdate.confidenceScore = parseFloat(updateData.confidenceScore);
 
-    // Handle address update
     if (address) {
       await prisma.propertyAddress.update({
         where: { id: property.addressId },
@@ -197,7 +190,6 @@ export const updateProperty = async (
       });
     }
 
-    // --- PERBAIKAN LOGIKA FILE HANDLING ---
     if (files) {
       const imageFiles = files['images'];
       const certificateFile = files['ownershipCertificate']?.[0];
@@ -225,9 +217,7 @@ export const updateProperty = async (
         };
       }
 
-      // Handle certificate update
       if (certificateFile) {
-        // Delete old certificate if it exists
         if (property.ownershipCertificateUrl) {
           const parts = property.ownershipCertificateUrl.split('/');
           const publicIdWithExtension = parts.slice(-2).join('/');

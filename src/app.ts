@@ -15,11 +15,13 @@ import tenantRoutes from './api/features/role/tenant/tenant.routes';
 const app = express();
 
 // === MIDDLEWARE ===
+// Place body parsers at the top
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
 app.use(cors());
 app.use(helmet());
 app.use(morgan('dev'));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
 
 
 // === ROUTES ===
@@ -32,12 +34,10 @@ app.use('/api/profile', profileRoutes);
 
 // === ERROR HANDLING MIDDLEWARE ===
 
-// Handle 404 - Route not found
 app.use((req: Request, res: Response, next: NextFunction) => {
   next(new ApiError(404, 'Route not found'));
 });
 
-// Global Error Handler
 app.use(
   (err: Error, req: Request, res: Response, next: NextFunction) => {
     let statusCode = 500;
