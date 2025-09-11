@@ -2,25 +2,14 @@ import prisma from '../../../../core/config/prisma';
 import cloudinary from '../../../../core/config/cloudinary';
 import { CreatePropertyDto, UpdatePropertyDto } from './property.dto';
 import { ApiError } from '../../../../core/utils/errorHandler';
-import * as crypto from 'crypto';
-import axios from 'axios'; // <-- Import axios
+import { encrypt } from '../../../../core/utils/encrypt';
+import axios from 'axios';
 
-const algorithm = 'aes-256-cbc';
-const secretKey = process.env.FILE_ENCRYPTION_KEY; 
+const PREDICT_API_URL = process.env.PREDICT_API_URL;
 
-if (!secretKey || secretKey.length !== 32) {
-  throw new Error('FILE_ENCRYPTION_KEY must be a 32-character string in .env file.');
+if (!PREDICT_API_URL) {
+  throw new Error('PREDICT_API_URL must be set in the .env file.');
 }
-
-const encrypt = (buffer: Buffer): { iv: string; encryptedData: Buffer } => {
-  const iv = crypto.randomBytes(16); 
-  const cipher = crypto.createCipheriv(algorithm, Buffer.from(secretKey), iv);
-  const encryptedData = Buffer.concat([cipher.update(buffer), cipher.final()]);
-  return { iv: iv.toString('hex'), encryptedData };
-};
-
-// --- Penambahan Fungsi untuk memanggil API Prediksi ---
-const PREDICT_API_URL = 'https://homelab-rentverse-by-cakratre-model.yogaone.me/predict';
 
 interface FlaskApiResponse {
   prediction: number[];
