@@ -2,7 +2,8 @@ import prisma from '../../../../core/config/prisma';
 import cloudinary from '../../../../core/config/cloudinary';
 import { CreatePropertyDto, UpdatePropertyDto } from './property.dto';
 import { ApiError } from '../../../../core/utils/errorHandler';
-import * as crypto from 'crypto'; // <-- Import crypto
+import * as crypto from 'crypto';
+import axios from 'axios'; // <-- Import axios
 
 const algorithm = 'aes-256-cbc';
 const secretKey = process.env.FILE_ENCRYPTION_KEY; 
@@ -17,6 +18,47 @@ const encrypt = (buffer: Buffer): { iv: string; encryptedData: Buffer } => {
   const encryptedData = Buffer.concat([cipher.update(buffer), cipher.final()]);
   return { iv: iv.toString('hex'), encryptedData };
 };
+
+// --- Penambahan Fungsi untuk memanggil API Prediksi ---
+const PREDICT_API_URL = 'https://homelab-rentverse-by-cakratre-model.yogaone.me/predict';
+
+interface FlaskApiResponse {
+  prediction: number[];
+  confidence: number[];
+  status: string;
+}
+
+const getPricePrediction = async (propertyData: CreatePropertyDto): Promise<{ predictedPrice: number; confidenceScore: number }> => {
+  try {
+    const requestBody = {
+      'Size': parseInt(propertyData.size, 10),
+      'Number Of Rooms': parseInt(propertyData.numberOfRooms, 10),
+      'Furnished': propertyData.furnished === 'true' ? 'Yes' : 'No',
+      'Property Type': propertyData.propertyType.toLowerCase(),
+      'City': propertyData.address.town,
+      'District': propertyData.address.area,
+    };
+
+    const response = await axios.post<FlaskApiResponse>(PREDICT_API_URL, requestBody);
+
+    if (response.data && response.data.status === 'success' && response.data.prediction.length > 0 && response.data.confidence.length > 0) {
+      return {
+        predictedPrice: response.data.prediction[0],
+        confidenceScore: response.data.confidence[0],
+      };
+    } else {
+      throw new ApiError(500, 'Failed to get a valid prediction from the model.');
+    }
+  } catch (error) {
+    console.error('Error calling prediction API:', error);
+    if (axios.isAxiosError(error)) {
+      throw new ApiError(error.response?.status || 502, `Prediction service error: ${error.message}`);
+    }
+    throw new ApiError(500, 'An unexpected error occurred while fetching price prediction.');
+  }
+};
+// --- Akhir Penambahan ---
+
 
 const uploadStream = (fileBuffer: Buffer, folder: string): Promise<any> => {
   return new Promise((resolve, reject) => {
@@ -47,6 +89,9 @@ export const createProperty = async (
   }
 
   try {
+    // Panggil API prediksi untuk mendapatkan harga dan confidence score
+    const { predictedPrice, confidenceScore } = await getPricePrediction(propertyData);
+
     const uploadPromises = imageFiles.map(file => uploadStream(file.buffer, 'properties'));
     const uploadResults = await Promise.all(uploadPromises);
 
@@ -73,10 +118,8 @@ export const createProperty = async (
         numberOfRooms: parseInt(propertyData.numberOfRooms, 10),
         furnished: propertyData.furnished === 'true',
         size: parseInt(propertyData.size, 10),
-        price: parseFloat(propertyData.price),
-        confidenceScore: propertyData.confidenceScore
-          ? parseFloat(propertyData.confidenceScore)
-          : undefined,
+        price: predictedPrice,
+        confidenceScore: confidenceScore, 
         address: {
           create: propertyData.address,
         },

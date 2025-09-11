@@ -80,8 +80,8 @@ export class CreatePropertyDto {
   size!: string;
 
   @IsNumberString()
-  @IsNotEmpty()
-  price!: string;
+  @IsOptional()
+  price?: string;
 
   @IsNumberString()
   @IsOptional()

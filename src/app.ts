@@ -16,7 +16,6 @@ import guestPropertyRoutes from './api/features/role/guest/property.routes';
 const app = express();
 
 // === MIDDLEWARE ===
-// Place body parsers at the top
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
