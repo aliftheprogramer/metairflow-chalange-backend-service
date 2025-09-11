@@ -11,6 +11,7 @@ import profileRoutes from './api/features/profile/profile.routes';
 import { ApiError } from './api/core/utils/errorHandler';
 import { ApiResponse } from './api/core/utils/apiResponse';
 import tenantRoutes from './api/features/role/tenant/tenant.routes';
+import guestPropertyRoutes from './api/features/role/guest/property.routes';
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.use(morgan('dev'));
 
 // === ROUTES ===
 app.use('/api/auth', authRoutes);
+app.use('/api/properties', guestPropertyRoutes); 
 app.use('/api/owner', ownerPropertyRoutes);
 app.use('/api/admin', adminRoutes); 
 app.use('/api/tenant', tenantRoutes); 

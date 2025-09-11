@@ -6,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
@@ -39,7 +39,7 @@ enum PropertyType {
 // === MODELS ===
 
 model User {
-  id              String     @id @default(uuid())
+  id              String     @id @default(auto()) @map("_id") @db.ObjectId
   email           String     @unique
   name            String
   password        String
@@ -51,7 +51,7 @@ model User {
 }
 
 model PropertyAddress {
-  id           String    @id @default(uuid())
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
   lat          Float
   lon          Float
   streetName   String
@@ -64,9 +64,9 @@ model PropertyAddress {
 }
 
 model Property {
-  id                      String          @id @default(uuid())
+  id                      String          @id @default(auto()) @map("_id") @db.ObjectId
   name                    String
-  addressId               String          @unique
+  addressId               String          @unique @db.ObjectId
   address                 PropertyAddress @relation(fields: [addressId], references: [id], onDelete: Cascade)
   propertyType            PropertyType
   numberOfRooms           Int
@@ -76,25 +76,25 @@ model Property {
   description             String
   confidenceScore         Float           @default(0)
   status                  PropertyStatus  @default(Pending)
-  ownershipCertificateUrl String? 
-  ownershipCertificateIv  String? 
-  ownerId   String
-  owner     User            @relation("OwnerProperties", fields: [ownerId], references: [id], onDelete: Restrict)
-  rentals   Rent[]
-  images    PropertyImage[]
-  createdAt DateTime        @default(now())
-  updatedAt DateTime        @updatedAt
+  ownershipCertificateUrl String?
+  ownershipCertificateIv  String?
+  ownerId                 String          @db.ObjectId
+  owner                   User            @relation("OwnerProperties", fields: [ownerId], references: [id], onDelete: Restrict)
+  rentals                 Rent[]
+  images                  PropertyImage[]
+  createdAt               DateTime        @default(now())
+  updatedAt               DateTime        @updatedAt
 }
 
 model PropertyImage {
-  id         String   @id @default(uuid())
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
   url        String
-  propertyId String
+  propertyId String   @db.ObjectId
   property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
 }
 
 model Rent {
-  id           String     @id @default(uuid())
+  id           String     @id @default(auto()) @map("_id") @db.ObjectId
   startDate    DateTime
   endDate      DateTime
   duration     Int
@@ -103,8 +103,8 @@ model Rent {
   eSignature   String?
   eMaterai     String?
   createdAt    DateTime   @default(now())
-  propertyId   String
+  propertyId   String     @db.ObjectId
   property     Property   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
-  tenantId     String
+  tenantId     String     @db.ObjectId
   tenant       User       @relation("TenantRentals", fields: [tenantId], references: [id], onDelete: Restrict)
 }
