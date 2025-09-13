@@ -2,7 +2,7 @@ import prisma from '../../../../core/config/prisma';
 import cloudinary from '../../../../core/config/cloudinary';
 import { CreatePropertyDto, UpdatePropertyDto } from './property.dto';
 import { ApiError } from '../../../../core/utils/errorHandler';
-import { encrypt } from '../../../../core/utils/encrypt';
+import { encrypt, decrypt } from '../../../../core/utils/encrypt';
 import axios from 'axios';
 
 const PREDICT_API_URL = process.env.PREDICT_API_URL;
@@ -310,5 +310,58 @@ export const deleteProperty = async (propertyId: string, ownerId: string) => {
     }
     console.error(`Error deleting property with ID ${propertyId}:`, error);
     throw new ApiError(500, 'Failed to delete property.');
+  }
+};
+
+export const getDecryptedCertificate = async (
+  propertyId: string,
+  ownerId?: string
+) => {
+  try {
+    const property = await prisma.property.findUnique({
+      where: { id: propertyId },
+    });
+
+    if (!property) {
+      throw new ApiError(404, 'Property not found.');
+    }
+
+    // If ownerId is provided, authorize that it's the correct owner
+    if (ownerId && property.ownerId !== ownerId) {
+      throw new ApiError(
+        403,
+        'Forbidden: You are not the owner of this property.'
+      );
+    }
+
+    if (!property.ownershipCertificateUrl || !property.ownershipCertificateIv) {
+      throw new ApiError(404, 'Certificate not found for this property.');
+    }
+
+    // Download the encrypted file
+    const response = await axios.get(property.ownershipCertificateUrl, {
+      responseType: 'arraybuffer',
+    });
+    const encryptedData = Buffer.from(response.data);
+
+    // Decrypt the file
+    const decryptedData = decrypt(encryptedData, property.ownershipCertificateIv);
+
+    return decryptedData;
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
+    if (axios.isAxiosError(error)) {
+      throw new ApiError(
+        error.response?.status || 502,
+        `Could not download certificate: ${error.message}`
+      );
+    }
+    console.error(
+      `Error decrypting certificate for property ${propertyId}:`,
+      error
+    );
+    throw new ApiError(500, 'Failed to get certificate.');
   }
 };

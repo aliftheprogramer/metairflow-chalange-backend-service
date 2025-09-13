@@ -69,3 +69,20 @@ export const updatePropertyStatus = async (req: Request, res: Response, next: Ne
     next(error);
   }
 };
+
+export const getCertificate = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { id } = req.params;
+    const decryptedPdf = await propertyService.getDecryptedCertificate(id);
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="certificate.pdf"`);
+    res.send(decryptedPdf);
+  } catch (error) {
+    next(error);
+  }
+};

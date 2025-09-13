@@ -3,6 +3,8 @@
 import prisma from '../../../../core/config/prisma';
 import { ApiError } from '../../../../core/utils/errorHandler';
 import { UpdatePropertyStatusDto } from './property.dto';
+import { decrypt } from '../../../../core/utils/encrypt';
+import axios from 'axios';
 
 export const getAllProperties = async () => {
   try {
@@ -86,5 +88,47 @@ export const updatePropertyStatus = async (
   } catch (error) {
     console.error(`Error updating status for property ${propertyId}:`, error);
     throw new ApiError(500, `Failed to update status for property ${propertyId}.`);
+  }
+};
+
+export const getDecryptedCertificate = async (propertyId: string) => {
+  try {
+    const property = await prisma.property.findUnique({
+      where: { id: propertyId },
+    });
+
+    if (!property) {
+      throw new ApiError(404, 'Property not found.');
+    }
+
+    if (!property.ownershipCertificateUrl || !property.ownershipCertificateIv) {
+      throw new ApiError(404, 'Certificate not found for this property.');
+    }
+
+    // Download the encrypted file
+    const response = await axios.get(property.ownershipCertificateUrl, {
+      responseType: 'arraybuffer',
+    });
+    const encryptedData = Buffer.from(response.data);
+
+    // Decrypt the file
+    const decryptedData = decrypt(encryptedData, property.ownershipCertificateIv);
+
+    return decryptedData;
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
+    if (axios.isAxiosError(error)) {
+      throw new ApiError(
+        error.response?.status || 502,
+        `Could not download certificate: ${error.message}`
+      );
+    }
+    console.error(
+      `Error decrypting certificate for property ${propertyId}:`,
+      error
+    );
+    throw new ApiError(500, 'Failed to get certificate.');
   }
 };

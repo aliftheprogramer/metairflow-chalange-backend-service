@@ -123,3 +123,24 @@ export const deleteProperty = async (req: Request, res: Response, next: NextFunc
     next(error);
   }
 };
+
+export const getCertificate = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { id } = req.params;
+    const ownerId = req.user!.id;
+    const decryptedPdf = await propertyService.getDecryptedCertificate(
+      id,
+      ownerId
+    );
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="certificate.pdf"`);
+    res.send(decryptedPdf);
+  } catch (error) {
+    next(error);
+  }
+};

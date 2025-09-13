@@ -13,3 +13,16 @@ export const encrypt = (buffer: Buffer): { iv: string; encryptedData: Buffer } =
   const encryptedData = Buffer.concat([cipher.update(buffer), cipher.final()]);
   return { iv: iv.toString('hex'), encryptedData };
 };
+
+export const decrypt = (encryptedData: Buffer, iv: string): Buffer => {
+  const decipher = crypto.createDecipheriv(
+    algorithm,
+    Buffer.from(secretKey!),
+    Buffer.from(iv, 'hex')
+  );
+  const decryptedData = Buffer.concat([
+    decipher.update(encryptedData),
+    decipher.final(),
+  ]);
+  return decryptedData;
+};

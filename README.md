@@ -120,6 +120,10 @@ All endpoints are prefixed with `/api/v1`.
     *   **Description:** Delete a property owned by the logged-in user.
     *   **Role:** `Owner`
 
+*   **`GET /owner/property/:id/certificate`**
+    *   **Description:** Downloads and decrypts the ownership certificate for a specific property.
+    *   **Role:** `Owner`
+
 ### Admin
 
 *   **`GET /admin/users`**

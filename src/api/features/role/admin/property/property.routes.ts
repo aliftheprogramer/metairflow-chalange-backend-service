@@ -17,4 +17,6 @@ router.get("/:id", propertyController.getPropertyById);
 
 router.put("/:id", propertyController.updatePropertyStatus);
 
+router.get('/:id/certificate', propertyController.getCertificate);
+
 export default router;
