@@ -29,7 +29,7 @@ router.get(
 
 router.put(
   '/property/:id',
-  propertyUpload, // <-- Gunakan middleware baru
+  propertyUpload,
   updateProperty
 );
 
@@ -37,6 +37,6 @@ router.delete(
   '/property/:id',
   deleteProperty
 );
-router.get('/:id/certificate', getCertificate);
+router.get('/property/:id/certificate', getCertificate);
 
 export default router;

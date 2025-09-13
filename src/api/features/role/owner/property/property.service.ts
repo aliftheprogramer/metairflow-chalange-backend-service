@@ -326,7 +326,6 @@ export const getDecryptedCertificate = async (
       throw new ApiError(404, 'Property not found.');
     }
 
-    // If ownerId is provided, authorize that it's the correct owner
     if (ownerId && property.ownerId !== ownerId) {
       throw new ApiError(
         403,

@@ -5,7 +5,7 @@ import cors from 'cors';
 import helmet from 'helmet'; 
 import morgan from 'morgan'; 
 import authRoutes from './api/features/auth/auth.routes';
-import ownerPropertyRoutes from './api/features/role/owner/property/property.routes'; 
+import ownerRoutes from './api/features/role/owner/owner.route'; 
 import adminRoutes from './api/features/role/admin/admin.routes'; 
 import profileRoutes from './api/features/profile/profile.routes'; 
 import { ApiError } from './api/core/utils/errorHandler';
@@ -27,7 +27,7 @@ app.use(morgan('dev'));
 // === ROUTES ===
 app.use('/api/auth', authRoutes);
 app.use('/api/properties', guestPropertyRoutes); 
-app.use('/api/owner', ownerPropertyRoutes);
+app.use('/api/owner', ownerRoutes);
 app.use('/api/admin', adminRoutes); 
 app.use('/api/tenant', tenantRoutes); 
 app.use('/api/profile', profileRoutes); 
