@@ -12,6 +12,7 @@ export const getAllProperties = async () => {
         owner: {
           select: { id: true, name: true, email: true },
         },
+        address: true,
       },
     });
     return properties;
@@ -30,6 +31,7 @@ export const getPropertiesByOwnerId = async (ownerId: string) => {
         owner: {
           select: { id: true, name: true, email: true },
         },
+        address: true,
       },
     });
     return properties;
@@ -48,6 +50,7 @@ export const getPropertyById = async (propertyId: string) => {
         owner: {
           select: { id: true, name: true, email: true },
         },
+        address: true,
       },
     });
     if (!property) {

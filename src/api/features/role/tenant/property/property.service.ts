@@ -16,6 +16,7 @@ export const findAll = async (propertyType?: PropertyType) => {
           email: true,
         },
       },
+      address: true,
     },
   });
   return properties;
@@ -35,6 +36,7 @@ export const findById = async (id: string) => {
           email: true,
         },
       },
+      address: true,
     },
   });
 
