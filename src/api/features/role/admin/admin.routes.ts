@@ -7,10 +7,7 @@ import userRoutes from './user/user.routes';
 
 const router = Router();
 
-// Terapkan middleware otentikasi dan otorisasi untuk semua rute admin
 router.use(protect, authorize('Admin'));
-
-// Pasang rute spesifik admin
 router.use('/property', propertyRoutes);
 router.use('/users', userRoutes);
 

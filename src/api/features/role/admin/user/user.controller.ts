@@ -7,7 +7,6 @@ import { Role } from '@prisma/client';
 
 export const getAllUsers = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    // Ambil 'role' dari query string
     const { role } = req.query;
     const users = await userService.getAllUsers(role as Role | undefined);
     

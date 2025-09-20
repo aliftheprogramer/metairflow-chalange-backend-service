@@ -72,14 +72,12 @@ export const getPropertyById = async (req: Request, res: Response, next: NextFun
 export const updateProperty = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
-    // Perbaikan Tipe: req.files adalah objek, bukan array
     const files = req.files as { [fieldname: string]: Express.Multer.File[] };
 
     if (req.body.address && typeof req.body.address === 'string') {
       try {
         req.body.address = JSON.parse(req.body.address);
       } catch (e) {
-        // Gunakan ApiError untuk konsistensi
         throw new ApiError(400, 'Invalid address format. It should be a valid JSON string.');
       }
     }
@@ -88,7 +86,6 @@ export const updateProperty = async (req: Request, res: Response, next: NextFunc
     const errors = await validate(propertyDto);
 
     if (errors.length > 0) {
-      // Gunakan ApiError untuk error validasi
       const formattedErrors = errors.map(err => ({
         property: err.property,
         constraints: err.constraints,

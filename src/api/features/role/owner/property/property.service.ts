@@ -1,14 +1,14 @@
-import prisma from '../../../../core/config/prisma';
-import cloudinary from '../../../../core/config/cloudinary';
-import { CreatePropertyDto, UpdatePropertyDto } from './property.dto';
-import { ApiError } from '../../../../core/utils/errorHandler';
-import { encrypt, decrypt } from '../../../../core/utils/encrypt';
-import axios from 'axios';
+import prisma from "../../../../core/config/prisma";
+import cloudinary from "../../../../core/config/cloudinary";
+import { CreatePropertyDto, UpdatePropertyDto } from "./property.dto";
+import { ApiError } from "../../../../core/utils/errorHandler";
+import { encrypt, decrypt } from "../../../../core/utils/encrypt";
+import axios from "axios";
 
 const PREDICT_API_URL = process.env.PREDICT_API_URL;
 
 if (!PREDICT_API_URL) {
-  throw new Error('PREDICT_API_URL must be set in the .env file.');
+  throw new Error("PREDICT_API_URL must be set in the .env file.");
 }
 
 interface FlaskApiResponse {
@@ -17,42 +17,60 @@ interface FlaskApiResponse {
   status: string;
 }
 
-const getPricePrediction = async (propertyData: CreatePropertyDto): Promise<{ predictedPrice: number; confidenceScore: number }> => {
+const getPricePrediction = async (
+  propertyData: CreatePropertyDto
+): Promise<{ predictedPrice: number; confidenceScore: number }> => {
   try {
     const requestBody = {
-      'Size': parseInt(propertyData.size, 10),
-      'Number Of Rooms': parseInt(propertyData.numberOfRooms, 10),
-      'Furnished': propertyData.furnished === 'true' ? 'Yes' : 'No',
-      'Property Type': propertyData.propertyType.toLowerCase(),
-      'City': propertyData.address.town,
-      'District': propertyData.address.area,
+      Size: parseInt(propertyData.size, 10),
+      "Number Of Rooms": parseInt(propertyData.numberOfRooms, 10),
+      Furnished: propertyData.furnished === "true" ? "Yes" : "No",
+      "Property Type": propertyData.propertyType.toLowerCase(),
+      City: propertyData.address.town,
+      District: propertyData.address.area,
     };
 
-    const response = await axios.post<FlaskApiResponse>(PREDICT_API_URL, requestBody);
+    const response = await axios.post<FlaskApiResponse>(
+      PREDICT_API_URL,
+      requestBody
+    );
 
-    if (response.data && response.data.status === 'success' && response.data.prediction.length > 0 && response.data.confidence.length > 0) {
+    if (
+      response.data &&
+      response.data.status === "success" &&
+      response.data.prediction.length > 0 &&
+      response.data.confidence.length > 0
+    ) {
       return {
         predictedPrice: response.data.prediction[0],
         confidenceScore: response.data.confidence[0],
       };
     } else {
-      throw new ApiError(500, 'Failed to get a valid prediction from the model.');
+      throw new ApiError(
+        500,
+        "Failed to get a valid prediction from the model."
+      );
     }
   } catch (error) {
-    console.error('Error calling prediction API:', error);
+    console.error("Error calling prediction API:", error);
     if (axios.isAxiosError(error)) {
-      throw new ApiError(error.response?.status || 502, `Prediction service error: ${error.message}`);
+      throw new ApiError(
+        error.response?.status || 502,
+        `Prediction service error: ${error.message}`
+      );
     }
-    throw new ApiError(500, 'An unexpected error occurred while fetching price prediction.');
+    throw new ApiError(
+      500,
+      "An unexpected error occurred while fetching price prediction."
+    );
   }
 };
 // --- Akhir Penambahan ---
 
-
 const uploadStream = (fileBuffer: Buffer, folder: string): Promise<any> => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder: folder, resource_type: 'raw' }, 
+      { folder: folder, resource_type: "raw" },
       (error, result) => {
         if (result) {
           resolve(result);
@@ -70,18 +88,22 @@ export const createProperty = async (
   ownerId: string,
   files: { [fieldname: string]: Express.Multer.File[] }
 ) => {
-  const imageFiles = files['images'];
-  const certificateFile = files['ownershipCertificate']?.[0];
+  const imageFiles = files["images"];
+  const certificateFile = files["ownershipCertificate"]?.[0];
 
   if (!imageFiles || imageFiles.length === 0) {
-    throw new ApiError(400, 'At least one image is required.');
+    throw new ApiError(400, "At least one image is required.");
   }
 
   try {
     // Panggil API prediksi untuk mendapatkan harga dan confidence score
-    const { predictedPrice, confidenceScore } = await getPricePrediction(propertyData);
+    const { predictedPrice, confidenceScore } = await getPricePrediction(
+      propertyData
+    );
 
-    const uploadPromises = imageFiles.map(file => uploadStream(file.buffer, 'properties'));
+    const uploadPromises = imageFiles.map((file) =>
+      uploadStream(file.buffer, "properties")
+    );
     const uploadResults = await Promise.all(uploadPromises);
 
     let certificateUrl: string | undefined;
@@ -89,7 +111,10 @@ export const createProperty = async (
 
     if (certificateFile) {
       const { iv, encryptedData } = encrypt(certificateFile.buffer);
-      const certificateUploadResult = await uploadStream(encryptedData, 'certificates');
+      const certificateUploadResult = await uploadStream(
+        encryptedData,
+        "certificates"
+      );
       certificateUrl = certificateUploadResult.secure_url;
       certificateIv = iv;
     }
@@ -105,15 +130,15 @@ export const createProperty = async (
           },
         },
         numberOfRooms: parseInt(propertyData.numberOfRooms, 10),
-        furnished: propertyData.furnished === 'true',
+        furnished: propertyData.furnished === "true",
         size: parseInt(propertyData.size, 10),
         price: predictedPrice,
-        confidenceScore: confidenceScore, 
+        confidenceScore: confidenceScore,
         address: {
           create: propertyData.address,
         },
         images: {
-          create: uploadResults.map(result => ({
+          create: uploadResults.map((result) => ({
             url: result.secure_url,
           })),
         },
@@ -131,8 +156,8 @@ export const createProperty = async (
 
     return newProperty;
   } catch (error) {
-    console.error('Error during property creation:', error);
-    throw new ApiError(500, 'Failed to create property. Please try again.');
+    console.error("Error during property creation:", error);
+    throw new ApiError(500, "Failed to create property. Please try again.");
   }
 };
 
@@ -150,8 +175,8 @@ export const getAllProperties = async (ownerId: string) => {
     });
     return properties;
   } catch (error) {
-    console.error('Error fetching properties:', error);
-    throw new ApiError(500, 'Failed to fetch properties.');
+    console.error("Error fetching properties:", error);
+    throw new ApiError(500, "Failed to fetch properties.");
   }
 };
 
@@ -169,11 +194,14 @@ export const getPropertyById = async (propertyId: string, ownerId: string) => {
     });
 
     if (!property) {
-      throw new ApiError(404, 'Property not found.');
+      throw new ApiError(404, "Property not found.");
     }
 
     if (property.ownerId !== ownerId) {
-      throw new ApiError(403, 'Forbidden: You are not the owner of this property.');
+      throw new ApiError(
+        403,
+        "Forbidden: You are not the owner of this property."
+      );
     }
 
     return property;
@@ -182,7 +210,7 @@ export const getPropertyById = async (propertyId: string, ownerId: string) => {
       throw error;
     }
     console.error(`Error fetching property with ID ${propertyId}:`, error);
-    throw new ApiError(500, 'Failed to fetch property.');
+    throw new ApiError(500, "Failed to fetch property.");
   }
 };
 
@@ -199,21 +227,27 @@ export const updateProperty = async (
     });
 
     if (!property) {
-      throw new ApiError(404, 'Property not found.');
+      throw new ApiError(404, "Property not found.");
     }
 
     if (property.ownerId !== ownerId) {
-      throw new ApiError(403, 'Forbidden: You are not the owner of this property.');
+      throw new ApiError(
+        403,
+        "Forbidden: You are not the owner of this property."
+      );
     }
 
     const { address, ...propertyFields } = updateData;
     const dataToUpdate: any = { ...propertyFields };
 
-    if (updateData.numberOfRooms) dataToUpdate.numberOfRooms = parseInt(updateData.numberOfRooms, 10);
-    if (updateData.furnished !== undefined) dataToUpdate.furnished = updateData.furnished === 'true';
+    if (updateData.numberOfRooms)
+      dataToUpdate.numberOfRooms = parseInt(updateData.numberOfRooms, 10);
+    if (updateData.furnished !== undefined)
+      dataToUpdate.furnished = updateData.furnished === "true";
     if (updateData.size) dataToUpdate.size = parseInt(updateData.size, 10);
     if (updateData.price) dataToUpdate.price = parseFloat(updateData.price);
-    if (updateData.confidenceScore) dataToUpdate.confidenceScore = parseFloat(updateData.confidenceScore);
+    if (updateData.confidenceScore)
+      dataToUpdate.confidenceScore = parseFloat(updateData.confidenceScore);
 
     if (address) {
       await prisma.propertyAddress.update({
@@ -223,27 +257,31 @@ export const updateProperty = async (
     }
 
     if (files) {
-      const imageFiles = files['images'];
-      const certificateFile = files['ownershipCertificate']?.[0];
+      const imageFiles = files["images"];
+      const certificateFile = files["ownershipCertificate"]?.[0];
 
-      // Handle images update
       if (imageFiles && imageFiles.length > 0) {
         if (property.images.length > 0) {
-          const publicIds = property.images.map(image => {
-            const parts = image.url.split('/');
-            const publicIdWithExtension = parts.slice(-2).join('/');
-            return publicIdWithExtension.substring(0, publicIdWithExtension.lastIndexOf('.'));
+          const publicIds = property.images.map((image) => {
+            const parts = image.url.split("/");
+            const publicIdWithExtension = parts.slice(-2).join("/");
+            return publicIdWithExtension.substring(
+              0,
+              publicIdWithExtension.lastIndexOf(".")
+            );
           });
           await cloudinary.api.delete_resources(publicIds);
         }
 
         await prisma.propertyImage.deleteMany({ where: { propertyId } });
 
-        const uploadPromises = imageFiles.map(file => uploadStream(file.buffer, 'properties'));
+        const uploadPromises = imageFiles.map((file) =>
+          uploadStream(file.buffer, "properties")
+        );
         const uploadResults = await Promise.all(uploadPromises);
 
         dataToUpdate.images = {
-          create: uploadResults.map(result => ({
+          create: uploadResults.map((result) => ({
             url: result.secure_url,
           })),
         };
@@ -251,15 +289,24 @@ export const updateProperty = async (
 
       if (certificateFile) {
         if (property.ownershipCertificateUrl) {
-          const parts = property.ownershipCertificateUrl.split('/');
-          const publicIdWithExtension = parts.slice(-2).join('/');
-          const publicId = publicIdWithExtension.substring(0, publicIdWithExtension.lastIndexOf('.'));
-          await cloudinary.api.delete_resources([publicId], { resource_type: 'raw' });
+          const parts = property.ownershipCertificateUrl.split("/");
+          const publicIdWithExtension = parts.slice(-2).join("/");
+          const publicId = publicIdWithExtension.substring(
+            0,
+            publicIdWithExtension.lastIndexOf(".")
+          );
+          await cloudinary.api.delete_resources([publicId], {
+            resource_type: "raw",
+          });
         }
 
         const { iv, encryptedData } = encrypt(certificateFile.buffer);
-        const certificateUploadResult = await uploadStream(encryptedData, 'certificates');
-        dataToUpdate.ownershipCertificateUrl = certificateUploadResult.secure_url;
+        const certificateUploadResult = await uploadStream(
+          encryptedData,
+          "certificates"
+        );
+        dataToUpdate.ownershipCertificateUrl =
+          certificateUploadResult.secure_url;
         dataToUpdate.ownershipCertificateIv = iv;
       }
     }
@@ -282,7 +329,7 @@ export const updateProperty = async (
       throw error;
     }
     console.error(`Error updating property with ID ${propertyId}:`, error);
-    throw new ApiError(500, 'Failed to update property.');
+    throw new ApiError(500, "Failed to update property.");
   }
 };
 
@@ -293,23 +340,25 @@ export const deleteProperty = async (propertyId: string, ownerId: string) => {
     });
 
     if (!property) {
-      throw new ApiError(404, 'Property not found.');
+      throw new ApiError(404, "Property not found.");
     }
 
     if (property.ownerId !== ownerId) {
-      throw new ApiError(403, 'Forbidden: You are not the owner of this property.');
+      throw new ApiError(
+        403,
+        "Forbidden: You are not the owner of this property."
+      );
     }
 
     await prisma.property.delete({
       where: { id: propertyId },
     });
-
   } catch (error) {
     if (error instanceof ApiError) {
       throw error;
     }
     console.error(`Error deleting property with ID ${propertyId}:`, error);
-    throw new ApiError(500, 'Failed to delete property.');
+    throw new ApiError(500, "Failed to delete property.");
   }
 };
 
@@ -323,28 +372,28 @@ export const getDecryptedCertificate = async (
     });
 
     if (!property) {
-      throw new ApiError(404, 'Property not found.');
+      throw new ApiError(404, "Property not found.");
     }
 
     if (ownerId && property.ownerId !== ownerId) {
       throw new ApiError(
         403,
-        'Forbidden: You are not the owner of this property.'
+        "Forbidden: You are not the owner of this property."
       );
     }
 
     if (!property.ownershipCertificateUrl || !property.ownershipCertificateIv) {
-      throw new ApiError(404, 'Certificate not found for this property.');
+      throw new ApiError(404, "Certificate not found for this property.");
     }
 
-    // Download the encrypted file
     const response = await axios.get(property.ownershipCertificateUrl, {
-      responseType: 'arraybuffer',
+      responseType: "arraybuffer",
     });
     const encryptedData = Buffer.from(response.data);
-
-    // Decrypt the file
-    const decryptedData = decrypt(encryptedData, property.ownershipCertificateIv);
+    const decryptedData = decrypt(
+      encryptedData,
+      property.ownershipCertificateIv
+    );
 
     return decryptedData;
   } catch (error) {
@@ -361,6 +410,6 @@ export const getDecryptedCertificate = async (
       `Error decrypting certificate for property ${propertyId}:`,
       error
     );
-    throw new ApiError(500, 'Failed to get certificate.');
+    throw new ApiError(500, "Failed to get certificate.");
   }
 };
