@@ -4,7 +4,7 @@ import http from 'http';
 import app from './app';
 import 'dotenv/config'; 
 
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 5274;
 const server = http.createServer(app);
 
 server.listen(PORT, () => {
