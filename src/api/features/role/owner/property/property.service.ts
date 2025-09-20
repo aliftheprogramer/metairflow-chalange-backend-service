@@ -5,7 +5,7 @@ import { ApiError } from "../../../../core/utils/errorHandler";
 import { encrypt, decrypt } from "../../../../core/utils/encrypt";
 import axios from "axios";
 
-const PREDICT_API_URL = process.env.PREDICT_API_URL;
+const PREDICT_API_URL = process.env.PREDICT_API_URL_V1 || process.env.PREDICT_API_URL_V2 || process.env.PREDICT_API_URL_V3;
 
 if (!PREDICT_API_URL) {
   throw new Error("PREDICT_API_URL must be set in the .env file.");
