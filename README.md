@@ -27,7 +27,7 @@ This is the backend for Rentverse, a property rental application. It provides a 
 
 ## API Documentation
 
-All endpoints are prefixed with `/api/v1`.
+All endpoints are prefixed with `/api`.
 
 ---
 **Note:** For all authenticated requests, you must include an `Authorization` header with the value `Bearer <your_jwt_token>`.
@@ -70,82 +70,124 @@ All endpoints are prefixed with `/api/v1`.
     *   **Description:** Update the profile of the currently logged-in user.
     *   **Role:** `Admin`, `Owner`, `Tenant`
 
-### Guest
+### Public (Guest)
 
-*   **`GET /guest/properties`**
+*   **`GET /api/properties`**
     *   **Description:** Get all approved properties. Can be filtered by a `search` query parameter.
     *   **Role:** Public
 
-*   **`GET /guest/properties/:id`**
+*   **`GET /api/properties/:id`**
     *   **Description:** Get a specific approved property by its ID.
     *   **Role:** Public
 
 ### Tenant
 
-*   **`GET /tenant/properties`**
+*   **`GET /api/tenant/properties`**
     *   **Description:** Get all available properties (status: `Approved`). Can be filtered by `propertyType` query parameter.
     *   **Role:** `Tenant`
 
-*   **`GET /tenant/properties/:id`**
+*   **`GET /api/tenant/properties/:id`**
     *   **Description:** Get a specific available property by its ID.
     *   **Role:** `Tenant`
 
-*   **`POST /tenant/rent/:propertyId`**
-    *   **Description:** Create a new rent for a property.
+*   **`POST /api/tenant/rent/:propertyId`**
+    *   **Description:** Create a new rent for a property. Checks availability to prevent overlapping rentals.
     *   **Role:** `Tenant`
+    *   **Body (JSON):**
+      ```json
+      {
+        "startDate": "2025-10-01T00:00:00.000Z",
+        "duration": 6,
+        "eSignature": "optional string",
+        "eMaterai": "optional string"
+      }
+      ```
+      Notes:
+      - `duration` is treated as months (end date = start date + duration months).
+      - `rentalAmount` is calculated as `property.price * duration`.
 
-*   **`GET /tenant/rent/history`**
+*   **`GET /api/tenant/rent/history`**
     *   **Description:** Get the rent history for the logged-in tenant.
     *   **Role:** `Tenant`
 
 ### Owner
 
-*   **`POST /owner/property`**
+*   **`POST /api/owner/property`**
     *   **Description:** Create a new property listing.
     *   **Role:** `Owner`
+    *   **Upload (multipart/form-data):**
+      - `images` (up to 5 files, JPG/PNG/JPEG)
+      - `ownershipCertificate` (1 PDF). The certificate is encrypted server-side and stored in Cloudinary.
 
-*   **`GET /owner/properties`**
+*   **`GET /api/owner/properties`**
     *   **Description:** Get all properties owned by the logged-in user.
     *   **Role:** `Owner`
 
-*   **`GET /owner/property/:id`**
+*   **`GET /api/owner/property/:id`**
     *   **Description:** Get a specific property by its ID, owned by the logged-in user.
     *   **Role:** `Owner`
 
-*   **`PUT /owner/property/:id`**
+*   **`PUT /api/owner/property/:id`**
     *   **Description:** Update an existing property owned by the logged-in user.
     *   **Role:** `Owner`
 
-*   **`DELETE /owner/property/:id`**
+*   **`DELETE /api/owner/property/:id`**
     *   **Description:** Delete a property owned by the logged-in user.
     *   **Role:** `Owner`
 
-*   **`GET /owner/property/:id/certificate`**
+*   **`GET /api/owner/property/:id/certificate`**
     *   **Description:** Downloads and decrypts the ownership certificate for a specific property.
     *   **Role:** `Owner`
 
 ### Admin
 
-*   **`GET /admin/users`**
+*   **`GET /api/admin/users`**
     *   **Description:** Get all users. Can be filtered by `role` query parameter.
     *   **Role:** `Admin`
 
-*   **`GET /admin/users/:id`**
+*   **`GET /api/admin/users/:id`**
     *   **Description:** Get a specific user by their ID.
     *   **Role:** `Admin`
 
-*   **`GET /admin/property`**
+*   **`GET /api/admin/property`**
     *   **Description:** Get all properties from all users.
     *   **Role:** `Admin`
 
-*   **`GET /admin/property/owner/:ownerId`**
+*   **`GET /api/admin/property/owner/:ownerId`**
     *   **Description:** Get all properties for a specific owner.
     *   **Role:** `Admin`
 
-*   **`GET /admin/property/:id`**
+*   **`GET /api/admin/property/:id`**
     *   **Description:** Get a specific property by its ID.
     *   **Role:** `Admin`
 
-*   **`PUT /admin/property/:id`**
+*   **`PUT /api/admin/property/:id`**
     *   **Description:** Update the status of a property (e.g., `Pending`, `Approved`, `Rejected`).
     *   **Role:** `Admin`
+
+## Environment Variables
+
+Create a `.env` file with the following variables:
+
+```
+DATABASE_URL="mongodb+srv://<user>:<pass>@<cluster>/<db>?retryWrites=true&w=majority"
+
+# JWT
+# JWT_SECRET="your_jwt_secret"            # If your auth module uses it
+
+# Cloudinary
+CLOUDINARY_CLOUD_NAME="your_cloud_name"
+CLOUDINARY_API_KEY="your_api_key"
+CLOUDINARY_API_SECRET="your_api_secret"
+
+# File encryption (must be exactly 32 characters)
+FILE_ENCRYPTION_KEY="32-characters-long-secret-key!!!"
+
+# Price prediction service (Owner feature)
+PREDICT_API_URL="https://your-flask-service/predict"
+```
+
+Notes:
+- `FILE_ENCRYPTION_KEY` must be exactly 32 characters (AES-256-CBC).
+- Ownership certificate files are encrypted and stored as raw files in Cloudinary.
+- Tenant rent `duration` is treated as months in the current implementation.
