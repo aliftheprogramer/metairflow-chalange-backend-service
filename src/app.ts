@@ -1,7 +1,7 @@
 // src/app.ts
 import 'reflect-metadata'; 
 import express, { Request, Response, NextFunction } from 'express';
-import cors from 'cors'; 
+import cors, { CorsOptions } from 'cors'; 
 import helmet from 'helmet'; 
 import morgan from 'morgan'; 
 import authRoutes from './api/features/auth/auth.routes';
@@ -19,10 +19,20 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use(cors());
+const corsOptions: CorsOptions = {
+  origin: true, 
+  methods: ['GET','HEAD','PUT','PATCH','POST','DELETE','OPTIONS'],
+  allowedHeaders: ['Content-Type','Authorization','X-Requested-With'],
+  exposedHeaders: ['Content-Length','X-Request-Id'],
+  credentials: false,
+  maxAge: 86400,
+  optionsSuccessStatus: 204,
+};
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
+
 app.use(helmet());
 app.use(morgan('dev'));
-
 
 // === ROUTES ===
 app.use('/api/auth', authRoutes);
@@ -32,9 +42,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/tenant', tenantRoutes); 
 app.use('/api/profile', profileRoutes); 
 
-
 // === ERROR HANDLING MIDDLEWARE ===
-
 app.use((req: Request, res: Response, next: NextFunction) => {
   next(new ApiError(404, 'Route not found'));
 });
@@ -58,7 +66,6 @@ app.use(
       (response as any).errors = errors;
     }
     delete (response as any).success;
-
 
     res.status(statusCode).json(response);
   }
