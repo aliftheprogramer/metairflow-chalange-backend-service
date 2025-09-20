@@ -29,7 +29,7 @@ const corsOptions: CorsOptions = {
   optionsSuccessStatus: 204,
 };
 app.use(cors(corsOptions));
-app.options('*', cors(corsOptions));
+
 
 app.use(helmet());
 app.use(morgan('dev'));
